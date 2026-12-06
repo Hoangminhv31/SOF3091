@@ -1,4 +1,5 @@
 using OpenQA.Selenium;
+using FirstTests.Core;
 
 namespace FirstTests.Pages
 {

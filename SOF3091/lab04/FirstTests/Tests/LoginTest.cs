@@ -1,42 +1,28 @@
 using NUnit.Framework;
-using OpenQA.Selenium;
-using OpenQA.Selenium.Chrome;
+using FirstTests.Core;
 using FirstTests.Pages;
+using FirstTests.Data;
 
 namespace FirstTests.Tests
 {
-    public class LoginTest
+    [TestFixture]
+    public class LoginTest : BaseTest
     {
-        private IWebDriver? driver;
-        private LoginPage? loginPage;
-
-        [SetUp]
-        public void Setup()
-        {
-            driver = new ChromeDriver();
-            driver.Navigate().GoToUrl("https://www.saucedemo.com/");
-            loginPage = new LoginPage(driver);
-        }
-
         [Test]
         public void LoginThanhCong()
         {
-            loginPage!.NhapUsername("standard_user");
-            loginPage.NhapPassword("secret_sauce");
+            LoginData data = LoginData.Load();
+
+            LoginPage loginPage = new LoginPage(Driver);
+
+            loginPage.NhapUsername(data.Username);
+            loginPage.NhapPassword(data.Password);
             loginPage.BamLogin();
 
-            Assert.That(driver!.Url, Does.Contain("inventory"));
-        }
-
-        [TearDown]
-        public void Cleanup()
-        {
-            if (driver != null)
-            {
-                driver.Quit();
-                driver.Dispose();
-                driver = null;
-            }
+            Assert.That(
+                Driver.Url,
+                Does.Contain("inventory")
+            );
         }
     }
 }

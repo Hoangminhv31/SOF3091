@@ -1,7 +1,7 @@
 using OpenQA.Selenium;
 using OpenQA.Selenium.Support.UI;
 
-namespace FirstTests.Pages
+namespace FirstTests.Core
 {
     public abstract class BasePage
     {
@@ -17,7 +17,11 @@ namespace FirstTests.Pages
         // Tim phan tu kem cho
         protected IWebElement Tim(By locator)
         {
-            return wait.Until(d => d.FindElement(locator));
+            return wait.Until(d =>
+            {
+                var element = d.FindElement(locator);
+                return element.Displayed ? element : null;
+            })!;
         }
     }
 }
