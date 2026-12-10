@@ -1,31 +1,24 @@
 using Microsoft.Extensions.Configuration;
 
-namespace FirstTests.Config;
+namespace SOF3091.Config;
 
 public static class ConfigReader
 {
-    private static readonly Lazy<TestConfig> _cache = new(LoadConfig);
+    // Lazy: đọc file đúng 1 lần, an toàn khi nhiều luồng test chạy song song.
+    private static readonly Lazy<TestConfig> cache = new(Doc);
 
-    public static TestConfig Load() => _cache.Value;
+    public static TestConfig Load() => cache.Value;
 
-    private static TestConfig LoadConfig()
+    private static TestConfig Doc()
     {
-        var env = Environment.GetEnvironmentVariable("TEST_ENV");
-
         var builder = new ConfigurationBuilder()
-            // AppContext.BaseDirectory = bin/Debug/net10.0/ — luôn đúng.
-            // KHÔNG dùng Directory.GetCurrentDirectory(): nó đổi tuỳ cách chạy.
-            .SetBasePath(AppContext.BaseDirectory)
+            .SetBasePath(AppContext.BaseDirectory)   // thư mục bin/Debug/netX.0
             .AddJsonFile("Config/appsettings.json", optional: false);
 
-        if (!string.IsNullOrWhiteSpace(env))
-            builder.AddJsonFile($"Config/appsettings.{env}.json", optional: true);
-
-        // Cho phép ghi đè từ dòng lệnh / CI:  TEST_Browser=firefox dotnet test
+        // Cho phép ghi đè từ dòng lệnh / CI, ví dụ:  TEST_Browser=firefox dotnet test
         builder.AddEnvironmentVariables("TEST_");
 
         return builder.Build().Get<TestConfig>()
-               ?? throw new InvalidOperationException(
-                      "Không đọc được appsettings.json — kiểm tra CopyToOutputDirectory.");
+               ?? throw new InvalidOperationException("Không đọc được Config/appsettings.json");
     }
 }

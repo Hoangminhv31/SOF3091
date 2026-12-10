@@ -1,6 +1,6 @@
 using NUnit.Framework;
 
-// Cho các CLASS test chạy song song với nhau
+// Bài 6: các CLASS test chạy song song với nhau (trong 1 class vẫn chạy lần lượt).
 [assembly: Parallelizable(ParallelScope.Fixtures)]
-// Số luồng tối đa chạy cùng lúc (thường = số nhân CPU)
-[assembly: LevelOfParallelism(2)]
+// Tối đa 4 trình duyệt chạy cùng lúc.
+[assembly: LevelOfParallelism(4)]
