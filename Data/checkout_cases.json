@@ -1,0 +1,34 @@
+[
+  {
+    "TenCa": "hop_le_dat_hang_thanh_cong",
+    "Ten": "John",
+    "Ho": "Doe",
+    "MaBuuChinh": "10000",
+    "MongDoiThanhCong": true,
+    "ThongBaoMongDoi": "Thank you for your order"
+  },
+  {
+    "TenCa": "thieu_first_name",
+    "Ten": "",
+    "Ho": "Doe",
+    "MaBuuChinh": "10000",
+    "MongDoiThanhCong": false,
+    "ThongBaoMongDoi": "First Name is required"
+  },
+  {
+    "TenCa": "thieu_last_name",
+    "Ten": "John",
+    "Ho": "",
+    "MaBuuChinh": "10000",
+    "MongDoiThanhCong": false,
+    "ThongBaoMongDoi": "Last Name is required"
+  },
+  {
+    "TenCa": "thieu_postal_code",
+    "Ten": "John",
+    "Ho": "Doe",
+    "MaBuuChinh": "",
+    "MongDoiThanhCong": false,
+    "ThongBaoMongDoi": "Postal Code is required"
+  }
+]

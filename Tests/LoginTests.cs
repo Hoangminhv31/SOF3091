@@ -1,47 +1,39 @@
-using FirstTests.Core;
-using FirstTests.Pages;
+using SOF3091.Core;
+using SOF3091.Data;
+using SOF3091.Pages;
 
-namespace FirstTests.Tests;
+namespace SOF3091.Tests;
 
-[Category("Login")]
-public class LoginTests : BaseTest      // <- không còn [SetUp]/[TearDown]/new ChromeDriver()
+[TestFixture]
+public class LoginTests : BaseTest
 {
-    [Test]
-    [Category("Smoke")]
-    public void DangNhap_DungTaiKhoan_ThanhCong()
-    {
-        var trangSP = new LoginPage(driver).DangNhap("standard_user", "secret_sauce");
+    // 6 ca đăng nhập đọc từ Data/users.json (thêm ca mới = thêm 1 dòng JSON)
+    public static IEnumerable<TestCaseData> DuLieuDangNhap() =>
+        DataLoader.Doc<UserData>("users.json")
+                  .Select(u => new TestCaseData(u).SetName($"DangNhap_{u.TenCa}"));
 
-        Assert.That(trangSP.DaHienThi(), Is.True);
+    [TestCaseSource(nameof(DuLieuDangNhap))]
+    public void DangNhap_TheoDuLieuJson(UserData u)
+    {
+        var login = new LoginPage(driver);
+        var trangSanPham = login.DangNhap(u.Username, u.Password);
+
+        if (u.ThanhCong)
+        {
+            Assert.That(trangSanPham.DaHienThi(), Is.True, "Đáng lẽ phải vào được trang Products");
+        }
+        else
+        {
+            Assert.That(login.LayThongBaoLoi(), Does.Contain(u.ThongBaoLoi));
+            Assert.That(driver.Url, Does.Not.Contain("inventory"), "Không được vào trang Products");
+        }
     }
 
     [Test]
-    public void DangNhap_TaiKhoanBiKhoa_HienLoi()
+    public void DangXuat_QuayVeTrangDangNhap()
     {
-        var loginPage = new LoginPage(driver);
-        loginPage.DangNhap("locked_out_user", "secret_sauce");
+        var trangLogin = DangNhapMacDinh().DangXuat();
 
-        Assert.That(loginPage.LayThongBaoLoi(), Does.Contain("locked out"));
-    }
-
-    [Test]
-    [Category("Slow")]
-    public void DangNhap_PerformanceGlitch_ThanhCong()
-    {
-        var trangSP = new LoginPage(driver).DangNhap("performance_glitch_user", "secret_sauce");
-
-        Assert.That(trangSP.DaHienThi(), Is.True);
-    }
-
-    // 1 hàm -> 4 ca test. KHÔNG thêm [Test] ở đây (sẽ sinh ca thừa bị lỗi).
-    [TestCase("standard_user",   "secret_sauce", true)]
-    [TestCase("locked_out_user", "secret_sauce", false)]
-    [TestCase("problem_user",    "secret_sauce", true)]
-    [TestCase("khong_ton_tai",   "sai_mat_khau", false)]
-    public void DangNhap_NhieuTaiKhoan(string tk, string mk, bool mongDoiThanhCong)
-    {
-        var trangSP = new LoginPage(driver).DangNhap(tk, mk);
-
-        Assert.That(trangSP.DaHienThi(), Is.EqualTo(mongDoiThanhCong));   // kỳ vọng cũng là DỮ LIỆU
+        Assert.That(trangLogin.DaHienThiForm(), Is.True);
     }
 }

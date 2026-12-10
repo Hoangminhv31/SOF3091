@@ -1,26 +1,27 @@
 using OpenQA.Selenium;
 
-namespace FirstTests.Pages;
+namespace SOF3091.Pages;
 
 public class LoginPage : BasePage
 {
-    // Locator private — file test KHÔNG thấy, KHÔNG cần biết
     private readonly By oTaiKhoan = By.Id("user-name");
     private readonly By oMatKhau  = By.Id("password");
     private readonly By nutLogin  = By.Id("login-button");
-    private readonly By loi       = By.CssSelector("h3[data-test='error']");
+    private readonly By loi       = By.CssSelector("[data-test='error']");
 
     public LoginPage(IWebDriver d) : base(d) { }
 
-    // Bài 4 có "public const string Url" — Bài 5 BỎ, vì URL đã về appsettings.json
-
-    public InventoryPage DangNhap(string tk, string mk)
+    /// <summary>Đăng nhập. Hiệu ứng hợp lệ: sang trang Products HOẶC hiện thông báo lỗi.</summary>
+    public InventoryPage DangNhap(string taiKhoan, string matKhau)
     {
-        var o1 = Tim(oTaiKhoan); o1.Clear(); o1.SendKeys(tk);
-        var o2 = Tim(oMatKhau);  o2.Clear(); o2.SendKeys(mk);
-        Tim(nutLogin).Click();
-        return new InventoryPage(driver);   // trả về TRANG TIẾP THEO
+        Nhap(oTaiKhoan, taiKhoan);
+        Nhap(oMatKhau, matKhau);
+        Click(nutLogin, d => d.Url.Contains("inventory", StringComparison.OrdinalIgnoreCase)
+                             || d.FindElements(loi).Count > 0);
+        return new InventoryPage(driver);
     }
 
-    public string LayThongBaoLoi() => Tim(loi).Text;
+    public string LayThongBaoLoi() => LayChu(loi);
+
+    public bool DaHienThiForm() => CoPhanTu(oTaiKhoan) && CoPhanTu(nutLogin);
 }

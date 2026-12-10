@@ -1,10 +1,14 @@
-namespace FirstTests.Data;
+namespace SOF3091.Data;
 
-/// <summary>Ánh xạ với users.json. Tên thuộc tính PHẢI khớp khóa JSON (phân biệt hoa/thường!).</summary>
+/// <summary>Một dòng trong users.json. Tên thuộc tính khớp khóa JSON (không phân biệt hoa/thường).</summary>
 public class UserData
 {
-    public string Username  { get; set; } = "";
-    public string Password  { get; set; } = "";
-    public bool   ThanhCong { get; set; }
-    public string GhiChu    { get; set; } = "";
+    public string TenCa           { get; set; } = "";
+    public string Username        { get; set; } = "";
+    public string Password        { get; set; } = "";
+    public bool   ThanhCong       { get; set; }
+    public string ThongBaoLoi     { get; set; } = "";
+    public bool   TaiKhoanMacDinh { get; set; }
+
+    public override string ToString() => TenCa;
 }
