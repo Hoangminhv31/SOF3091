@@ -10,5 +10,5 @@ public static class SanPham
     public const string TenBikeLight = "Sauce Labs Bike Light";
 
     /// <summary>Tổng số sản phẩm trên trang Products.</summary>
-    public const int TongSo = 7;
+    public const int TongSo = 6;
 }
