@@ -1,0 +1,50 @@
+[
+  {
+    "TenCa": "standard_user_hop_le",
+    "Username": "standard_user",
+    "Password": "secret_sauce",
+    "ThanhCong": true,
+    "ThongBaoLoi": "",
+    "TaiKhoanMacDinh": true
+  },
+  {
+    "TenCa": "problem_user_van_vao_duoc",
+    "Username": "problem_user",
+    "Password": "secret_sauce",
+    "ThanhCong": true,
+    "ThongBaoLoi": "",
+    "TaiKhoanMacDinh": false
+  },
+  {
+    "TenCa": "locked_out_user_bi_khoa",
+    "Username": "locked_out_user",
+    "Password": "secret_sauce",
+    "ThanhCong": false,
+    "ThongBaoLoi": "locked out",
+    "TaiKhoanMacDinh": false
+  },
+  {
+    "TenCa": "de_trong_username",
+    "Username": "",
+    "Password": "secret_sauce",
+    "ThanhCong": false,
+    "ThongBaoLoi": "Username is required",
+    "TaiKhoanMacDinh": false
+  },
+  {
+    "TenCa": "de_trong_password",
+    "Username": "standard_user",
+    "Password": "",
+    "ThanhCong": false,
+    "ThongBaoLoi": "Password is required",
+    "TaiKhoanMacDinh": false
+  },
+  {
+    "TenCa": "tai_khoan_khong_ton_tai",
+    "Username": "khong_ton_tai",
+    "Password": "sai_mat_khau",
+    "ThanhCong": false,
+    "ThongBaoLoi": "do not match any user",
+    "TaiKhoanMacDinh": false
+  }
+]

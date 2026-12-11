@@ -1,0 +1,37 @@
+name: Chay test tu dong
+
+on:
+  push:
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Lay ma nguon
+        uses: actions/checkout@v4
+
+      - name: Cai dat .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'   # SUA cho khop ket qua `dotnet --version` tren may ban
+
+      - name: Khoi phuc goi phu thuoc
+        run: dotnet restore
+
+      - name: Chay test
+        run: dotnet test --logger "trx" --results-directory ./ketqua
+        env:
+          TEST_Headless: 'true'
+
+      - name: Luu bao cao, log va anh chup man hinh
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ket-qua-test
+          path: |
+            ./ketqua
+            **/bin/**/screenshots/**
+            **/bin/**/logs/**
+          if-no-files-found: ignore
