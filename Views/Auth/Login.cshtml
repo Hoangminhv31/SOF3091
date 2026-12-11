@@ -1,0 +1,48 @@
+@model LoginViewModel
+@{ ViewData["Title"] = "Đăng nhập"; }
+<section class="login-page">
+    <div class="login-decoration">
+        <span class="brand-mark brand-mark-large">m</span>
+        <span class="eyebrow">MỘC MARKET · QUẢN LÝ CỬA HÀNG</span>
+        <h1>Chào mừng<br /><em>trở lại.</em></h1>
+        <p>Đăng nhập bằng tài khoản được quản lý cấp hoặc đã duyệt để vào đúng khu vực làm việc.</p>
+        <div class="login-orbit">✳</div>
+    </div>
+    <div class="login-form-wrap"><div class="login-card">
+        <span class="eyebrow">NHÂN VIÊN &amp; QUẢN LÝ</span><h2>Đăng nhập</h2>
+        <p class="muted">Nhân viên và quản lý sẽ được chuyển đến màn hình theo quyền tài khoản.</p>
+        <form asp-action="Login" method="post">
+            <input type="hidden" asp-for="ReturnUrl" />
+            <div asp-validation-summary="ModelOnly" class="validation-summary"></div>
+            <label asp-for="UserName" class="field-label"></label><input asp-for="UserName" class="form-control" autocomplete="username" placeholder="Tên đăng nhập" required /><span asp-validation-for="UserName" class="field-error"></span>
+            <label asp-for="Password" class="field-label"></label>
+            <div class="password-field">
+                <input asp-for="Password" class="form-control" autocomplete="current-password" placeholder="Mật khẩu" required />
+                <button class="password-toggle" type="button" data-password-toggle aria-controls="Password" aria-label="Hiện mật khẩu" aria-pressed="false">Hiện</button>
+            </div>
+            <span asp-validation-for="Password" class="field-error"></span>
+            <button class="button button-primary login-submit" type="submit">Đăng nhập <span>→</span></button>
+        </form>
+        <a class="back-to-menu" asp-action="ForgotPassword">Quên mật khẩu?</a>
+        <a class="back-to-menu register-from-login" asp-action="Register">Chưa có tài khoản? Đăng ký nhân viên và chờ quản lý duyệt.</a>
+        <a class="back-to-menu" asp-controller="Home" asp-action="Index">← Quay lại trang QR</a>
+    </div></div>
+</section>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        (() => {
+            const passwordInput = document.getElementById("Password");
+            const toggleButton = document.querySelector("[data-password-toggle]");
+            if (!passwordInput || !toggleButton) return;
+
+            toggleButton.addEventListener("click", () => {
+                const showPassword = passwordInput.type === "password";
+                passwordInput.type = showPassword ? "text" : "password";
+                toggleButton.textContent = showPassword ? "Ẩn" : "Hiện";
+                toggleButton.setAttribute("aria-label", showPassword ? "Ẩn mật khẩu" : "Hiện mật khẩu");
+                toggleButton.setAttribute("aria-pressed", String(showPassword));
+            });
+        })();
+    </script>
+}

@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UserSecretsId>19a8135d-c913-4191-890f-971ab17bece3</UserSecretsId>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="ClosedXML" Version="0.104.1" />
+    <PackageReference Include="CloudinaryDotNet" Version="1.29.3" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="8.0.33" />
+    <PackageReference Include="QRCoder" Version="1.8.1" />
+    <PackageReference Include="QuestPDF" Version="2024.10.4" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Project test nằm trong thư mục con: không cho project web biên dịch nhầm file test -->
+    <Compile Remove="DuanNet.Tests\**" />
+    <Content Remove="DuanNet.Tests\**" />
+    <EmbeddedResource Remove="DuanNet.Tests\**" />
+    <None Remove="DuanNet.Tests\**" />
+    <Content Remove="TestReports\**" />
+    <None Remove="TestReports\**" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Cho phép test truy cập các lớp internal (ví dụ ImageFileValidator) -->
+    <InternalsVisibleTo Include="DuanNet.Tests" />
+  </ItemGroup>
+</Project>

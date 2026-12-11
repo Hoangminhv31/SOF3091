@@ -1,0 +1,7 @@
+@model CategoryFormViewModel
+<form asp-controller="Categories" asp-route-id="@(Model.CategoryId > 0 ? Model.CategoryId : null)" method="post" class="form-card"><input asp-for="CategoryId" type="hidden" /><div asp-validation-summary="ModelOnly" class="validation-summary"></div>
+    <label asp-for="Name" class="field-label"></label><input asp-for="Name" class="form-control" required /><span asp-validation-for="Name" class="field-error"></span>
+    <label asp-for="Description" class="field-label"></label><textarea asp-for="Description" class="form-control" rows="3"></textarea><span asp-validation-for="Description" class="field-error"></span>
+    <label class="toggle-row"><input asp-for="IsActive" type="checkbox" /><span><strong>Đang hiển thị</strong><small>Loại và sản phẩm được hiển thị trên thực đơn khách.</small></span></label>
+    <div class="form-actions"><a class="button button-quiet" asp-action="Index">Hủy</a><button class="button button-primary" type="submit">@ViewData["SubmitLabel"] →</button></div>
+</form>

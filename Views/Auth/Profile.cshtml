@@ -1,0 +1,14 @@
+@model ProfileViewModel
+@{ ViewData["Title"] = "Thông tin cá nhân"; }
+<section class="admin-page narrow-page">
+    <div class="admin-heading"><div><span class="eyebrow">TÀI KHOẢN</span><h1>Thông tin cá nhân</h1><p>Cập nhật thông tin liên hệ của bạn.</p></div><a class="button button-outline" asp-action="ChangePassword">Đổi mật khẩu</a></div>
+    <section class="panel detail-panel"><form asp-action="Profile" method="post">
+        <div asp-validation-summary="ModelOnly" class="validation-summary"></div>
+        <label asp-for="FullName" class="field-label"></label><input asp-for="FullName" class="form-control" required /><span asp-validation-for="FullName" class="field-error"></span>
+        <label asp-for="Phone" class="field-label"></label><input asp-for="Phone" class="form-control" required /><span asp-validation-for="Phone" class="field-error"></span>
+        <label asp-for="Email" class="field-label"></label><input asp-for="Email" class="form-control" type="email" /><span asp-validation-for="Email" class="field-error"></span>
+        <label asp-for="Address" class="field-label"></label><input asp-for="Address" class="form-control" />
+        <button class="button button-primary" type="submit" style="margin-top:20px">Lưu thay đổi</button>
+    </form></section>
+</section>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

@@ -1,0 +1,10 @@
+@model int
+@{
+    ViewData["Title"] = Model == 404 ? "Không tìm thấy trang" : "Yêu cầu không thành công";
+}
+<section class="empty-state">
+    <span aria-hidden="true">@(Model == 404 ? "🔎" : "⚠️")</span>
+    <h3>@(Model == 404 ? "Trang này không tồn tại" : "Không thể xử lý yêu cầu")</h3>
+    <p>Mã lỗi: @Model. Bạn có thể quay về trang trước hoặc mở thực đơn.</p>
+    <a class="button button-primary" asp-controller="Home" asp-action="Menu">Mở thực đơn</a>
+</section>

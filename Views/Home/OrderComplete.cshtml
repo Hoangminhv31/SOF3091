@@ -1,0 +1,27 @@
+@model SalesOrder
+@{ ViewData["Title"] = "Đã nhận đơn"; }
+<section class="confirmation-page"><div class="confirmation-card"><div class="confirmation-icon">✓</div><span class="eyebrow">ĐẶT HÀNG THÀNH CÔNG</span><h1>Cảm ơn @Model.CustomerName!</h1>
+    <p>Đơn hàng đã được gửi tới cửa hàng. Nhân viên sẽ liên hệ xác nhận qua số <strong>@Model.Phone</strong>.</p>
+    <div class="order-code-box"><span>Mã đơn hàng</span><strong>@Model.OrderCode</strong><small>Hãy lưu mã này để tiện trao đổi với cửa hàng.</small></div>
+    @if (Model.PaymentMethod == "BankTransfer" && Model.PaymentStatus == "Unpaid")
+    {
+        <div class="transfer-payment-box" style="margin: 16px 0;">
+            <h2>Quét mã QR để thanh toán</h2>
+            <p>@Model.Total.ToString("N0") ₫ · Nội dung: <strong>@(Model.TransferMemo ?? Model.OrderCode)</strong></p>
+            @if (ViewBag.PaymentQrUrl is string paymentQrUrl && !string.IsNullOrWhiteSpace(paymentQrUrl))
+            {
+                <img src="@paymentQrUrl" alt="Mã QR chuyển khoản" style="max-width: 240px; border-radius: 10px; margin: 10px auto; display: block;" />
+            }
+            else
+            {
+                <p class="muted">Cửa hàng chưa cấu hình ảnh QR trong <code>Payment:QrUrl</code>. Bạn có thể thanh toán khi nhận hàng hoặc liên hệ nhân viên.</p>
+            }
+        </div>
+    }
+    <div class="confirmation-lines">@foreach (var item in Model.Items) { <div><span>@item.ProductName <small>× @item.Quantity</small></span><strong>@item.LineTotal.ToString("N0") ₫</strong></div> }<div class="confirmation-total"><span>Tổng cộng</span><strong>@Model.Total.ToString("N0") ₫</strong></div></div>
+    <div style="display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;">
+        <a class="button button-outline" asp-controller="Home" asp-action="TrackOrder">Theo dõi đơn hàng</a>
+        <a class="button button-primary confirmation-back" asp-controller="Home" asp-action="Menu">Quay lại thực đơn →</a>
+    </div>
+</div></section>
+@section Scripts { <script>window.MocCart?.write([]);</script> }

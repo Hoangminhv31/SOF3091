@@ -1,0 +1,19 @@
+@using DuanNet.Models
+@{ ViewData["Title"] = "Ca làm việc"; var current = ViewBag.CurrentShift as SalesShift; var history = (IReadOnlyList<SalesShift>)ViewBag.History; }
+<section class="admin-page">
+    <div class="admin-heading"><div><span class="eyebrow">CHẤM CA & ĐỐI SOÁT</span><h1>Ca làm việc</h1><p>Mỗi nhân viên mở ca khi bắt đầu và đóng ca sau khi kiểm đếm tiền mặt.</p></div></div>
+    @if(current is null)
+    {
+        <form asp-action="Start" method="post" class="panel form-card shift-form"><h2>Mở ca mới</h2><label class="field-label" for="OpeningCash">Tiền đầu ca</label><input class="form-control" type="number" min="0" step="1000" id="OpeningCash" name="OpeningCash" value="0" required /><button class="button button-primary" type="submit">Bắt đầu ca</button></form>
+    }
+    else
+    {
+        <section class="panel shift-current"><span class="eyebrow">CA ĐANG MỞ</span><h2>Bắt đầu @StoreClock.ToVietnamTime(current.StartedAt).ToString("HH:mm · dd/MM/yyyy")</h2><p>Tiền đầu ca: <strong>@current.OpeningCash.ToString("N0") ₫</strong></p><p>Tiền mặt dự kiến trong ngăn kéo: <strong>@(((decimal)ViewBag.ExpectedCash).ToString("N0")) ₫</strong></p>
+            <form asp-action="Close" method="post" class="shift-form"><input type="hidden" name="ShiftId" value="@current.ShiftId" /><label class="field-label" for="CountedCash">Tiền kiểm đếm cuối ca</label><input class="form-control" type="number" min="0" step="1000" id="CountedCash" name="CountedCash" required /><label class="field-label" for="ClosingNote">Ghi chú chênh lệch</label><input class="form-control" id="ClosingNote" name="ClosingNote" maxlength="300" /><button class="button button-primary" type="submit">Đóng ca</button></form>
+        </section>
+    }
+    <section class="panel listing-panel"><div class="panel-heading"><div><span class="eyebrow">LỊCH SỬ</span><h2>Các ca gần đây</h2></div></div><div class="table-wrap"><table class="data-table"><thead><tr><th>Nhân viên</th><th>Mở ca</th><th>Đóng ca</th><th>Đầu ca</th><th>Dự kiến</th><th>Kiểm đếm</th><th>Chênh lệch</th><th>Ghi chú</th></tr></thead><tbody>
+        @foreach(var shift in history){var difference = shift.CountedCash.HasValue && shift.ExpectedCashAtClose.HasValue ? shift.CountedCash.Value - shift.ExpectedCashAtClose.Value : (decimal?)null;<tr><td>@shift.StaffUser.FullName</td><td>@StoreClock.ToVietnamTime(shift.StartedAt).ToString("dd/MM HH:mm")</td><td>@(shift.ClosedAt.HasValue ? StoreClock.ToVietnamTime(shift.ClosedAt.Value).ToString("dd/MM HH:mm") : "Đang mở")</td><td>@shift.OpeningCash.ToString("N0") ₫</td><td>@(shift.ExpectedCashAtClose?.ToString("N0") ?? "-") ₫</td><td>@(shift.CountedCash?.ToString("N0") ?? "-") ₫</td><td>@(difference?.ToString("+ #,##0; -#,##0; 0") ?? "-") ₫</td><td>@shift.ClosingNote</td></tr>}
+        @if(history.Count == 0){<tr><td colspan="8" class="empty-cell">Chưa có ca làm việc.</td></tr>}
+    </tbody></table></div></section>
+</section>

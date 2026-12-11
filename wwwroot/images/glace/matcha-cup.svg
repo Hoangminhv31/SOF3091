@@ -1,0 +1,158 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 540" width="100%" height="100%">
+  <defs>
+    <!-- Soft Ambient Ground Shadow -->
+    <radialGradient id="m-ground-shadow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#000000" stop-opacity="0.75"/>
+      <stop offset="50%" stop-color="#000000" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#000000" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- Studio Softbox Rim Highlight -->
+    <linearGradient id="m-rim-metal" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.9"/>
+      <stop offset="15%" stop-color="#cbe5d2" stop-opacity="0.6"/>
+      <stop offset="50%" stop-color="#ffffff" stop-opacity="1"/>
+      <stop offset="85%" stop-color="#7ea887" stop-opacity="0.6"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0.95"/>
+    </linearGradient>
+
+    <!-- Deep 3D Matcha Liquid Gradient with Subsurface Scattering -->
+    <linearGradient id="m-liquid-body" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#4d8935"/>
+      <stop offset="25%" stop-color="#2d5e21"/>
+      <stop offset="55%" stop-color="#699f4d"/>
+      <stop offset="78%" stop-color="#cae5bb"/>
+      <stop offset="100%" stop-color="#f2f9ed"/>
+    </linearGradient>
+
+    <!-- 3D Whipped Cream Volumetric Gradient -->
+    <radialGradient id="m-cream-volume" cx="42%" cy="38%" r="62%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="45%" stop-color="#fdfefb"/>
+      <stop offset="75%" stop-color="#ddead0"/>
+      <stop offset="92%" stop-color="#b6cca6"/>
+      <stop offset="100%" stop-color="#8ba877"/>
+    </radialGradient>
+
+    <!-- Cylindrical 3D Plastic Cup Specular Glare -->
+    <linearGradient id="m-cup-glare" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.65"/>
+      <stop offset="12%" stop-color="#ffffff" stop-opacity="0.15"/>
+      <stop offset="30%" stop-color="#ffffff" stop-opacity="0"/>
+      <stop offset="70%" stop-color="#ffffff" stop-opacity="0.05"/>
+      <stop offset="88%" stop-color="#ffffff" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0.8"/>
+    </linearGradient>
+
+    <!-- 3D Crystalline Ice Refraction -->
+    <linearGradient id="m-ice-facet-1" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.9"/>
+      <stop offset="60%" stop-color="#bce3c5" stop-opacity="0.5"/>
+      <stop offset="100%" stop-color="#61996c" stop-opacity="0.2"/>
+    </linearGradient>
+
+    <filter id="m-depth-glow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="8" result="blur"/>
+      <feComposite in="SourceGraphic" in2="blur" operator="over"/>
+    </filter>
+  </defs>
+
+  <!-- 3D Floor Shadow with perspective stretch -->
+  <ellipse cx="210" cy="510" rx="145" ry="22" fill="url(#m-ground-shadow)"/>
+  <ellipse cx="210" cy="510" rx="95" ry="12" fill="#000000" opacity="0.6"/>
+
+  <!-- Back Inner Cup Rim Depth -->
+  <ellipse cx="210" cy="180" rx="108" ry="16" fill="#1e3e18" opacity="0.8"/>
+
+  <!-- Main 3D Cup Liquid Body -->
+  <path d="M106 180 L135 480 Q138 494 156 494 L264 494 Q282 494 285 480 L314 180 Z" fill="url(#m-liquid-body)"/>
+
+  <!-- Swirling Cream Ribbons Inside Liquid (Subsurface Marbling) -->
+  <path d="M112 255 Q165 210 215 265 T308 230 L310 280 Q255 325 195 285 T116 315 Z" fill="#ffffff" opacity="0.35"/>
+  <path d="M120 340 Q175 295 230 355 T300 325 L296 375 Q235 415 185 365 T124 395 Z" fill="#ffffff" opacity="0.6"/>
+  <path d="M128 420 Q180 390 225 430 T288 405 L282 460 Q225 482 178 445 T131 462 Z" fill="#ffffff" opacity="0.85"/>
+
+  <!-- 3D Crystalline Ice Cubes Submerged in Beverage -->
+  <g id="ice-layer" opacity="0.9">
+    <!-- Cube 1 (Top Left) -->
+    <g transform="translate(145, 215) rotate(16)">
+      <polygon points="0,15 25,0 52,12 28,28" fill="url(#m-ice-facet-1)" stroke="#ffffff" stroke-width="1.5"/>
+      <polygon points="0,15 28,28 28,58 0,44" fill="#a8d6b1" fill-opacity="0.4" stroke="#ffffff" stroke-width="1.2"/>
+      <polygon points="28,28 52,12 52,42 28,58" fill="#589163" fill-opacity="0.5" stroke="#ffffff" stroke-width="1.2"/>
+      <line x1="12" y1="22" x2="42" y2="35" stroke="#ffffff" stroke-width="1.5" stroke-opacity="0.8"/>
+    </g>
+    <!-- Cube 2 (Right Floating) -->
+    <g transform="translate(225, 245) rotate(-18)">
+      <polygon points="0,14 24,0 48,11 25,26" fill="url(#m-ice-facet-1)" stroke="#ffffff" stroke-width="1.5"/>
+      <polygon points="0,14 25,26 25,52 0,39" fill="#a8d6b1" fill-opacity="0.4" stroke="#ffffff" stroke-width="1.2"/>
+      <polygon points="25,26 48,11 48,38 25,52" fill="#589163" fill-opacity="0.5" stroke="#ffffff" stroke-width="1.2"/>
+    </g>
+    <!-- Cube 3 (Center Deep) -->
+    <g transform="translate(170, 310) rotate(8)" opacity="0.75">
+      <polygon points="0,12 20,0 42,10 22,23" fill="url(#m-ice-facet-1)" stroke="#ffffff" stroke-width="1.2"/>
+      <polygon points="0,12 22,23 22,46 0,34" fill="#90c29a" fill-opacity="0.4"/>
+      <polygon points="22,23 42,10 42,34 22,46" fill="#4a7d54" fill-opacity="0.5"/>
+    </g>
+  </g>
+
+  <!-- 3D Cylindrical Reflection & Studio Specular Highlight Overlay -->
+  <path d="M106 180 L135 480 Q138 494 156 494 L264 494 Q282 494 285 480 L314 180 Z" fill="url(#m-cup-glare)"/>
+
+  <!-- High-Gloss Specular Stripe (Key Light) -->
+  <path d="M122 186 L144 476 Q146 484 152 484 L158 484 L138 186 Z" fill="#ffffff" opacity="0.42"/>
+  <path d="M136 190 L152 470 L155 470 L142 190 Z" fill="#ffffff" opacity="0.75"/>
+
+  <!-- Cold Condensation Droplets on Cup Outer Surface -->
+  <g fill="#ffffff" opacity="0.7">
+    <ellipse cx="140" cy="270" rx="2.5" ry="3.5"/>
+    <ellipse cx="143" cy="295" rx="3.5" ry="5.5"/>
+    <ellipse cx="144" cy="303" rx="2" ry="2"/>
+    <ellipse cx="280" cy="285" rx="3" ry="4"/>
+    <ellipse cx="282" cy="330" rx="2.5" ry="3.5"/>
+    <ellipse cx="205" cy="360" rx="2.5" ry="3"/>
+    <ellipse cx="165" cy="420" rx="3.5" ry="5"/>
+    <ellipse cx="255" cy="430" rx="3" ry="4.5"/>
+    <ellipse cx="210" cy="460" rx="2" ry="2.5"/>
+  </g>
+
+  <!-- Volumetric 3D Whipped Cream Dome on Top -->
+  <path d="M112 180 Q118 120 162 105 Q178 58 218 52 Q252 58 270 102 Q306 120 308 180 Q255 198 210 186 Q162 198 112 180 Z" fill="url(#m-cream-volume)"/>
+
+  <!-- Volumetric Cream Creases & Fluting -->
+  <path d="M145 168 Q170 115 210 110 Q185 145 162 178" fill="none" stroke="#7e9e6e" stroke-width="5" stroke-linecap="round" opacity="0.55"/>
+  <path d="M272 172 Q254 112 215 106 Q228 142 248 180" fill="none" stroke="#7e9e6e" stroke-width="5.5" stroke-linecap="round" opacity="0.55"/>
+  <path d="M200 95 Q212 56 226 53 Q220 86 210 114" fill="none" stroke="#688758" stroke-width="3.5" stroke-linecap="round" opacity="0.6"/>
+  <path d="M172 135 Q192 85 212 78" fill="none" stroke="#9bbd8b" stroke-width="3" stroke-linecap="round" opacity="0.7"/>
+
+  <!-- Realistic Green Uji Matcha Powder Particles on Whipped Cream -->
+  <g opacity="0.85">
+    <circle cx="180" cy="115" r="3.5" fill="#2d5e21"/>
+    <circle cx="192" cy="102" r="2.8" fill="#3e7d30"/>
+    <circle cx="205" cy="120" r="3.2" fill="#244d1a"/>
+    <circle cx="225" cy="108" r="3.8" fill="#2d5e21"/>
+    <circle cx="238" cy="125" r="2.5" fill="#3e7d30"/>
+    <circle cx="218" cy="80" r="2.8" fill="#244d1a"/>
+    <circle cx="168" cy="142" r="3.2" fill="#3e7d30"/>
+    <circle cx="252" cy="138" r="2.6" fill="#2d5e21"/>
+    <circle cx="198" cy="65" r="2" fill="#244d1a"/>
+  </g>
+
+  <!-- 3D Fresh Mint Sprig Garnish with Veins & Specular Rim -->
+  <g filter="url(#m-depth-glow)">
+    <!-- Right Leaf -->
+    <path d="M218 54 Q246 22 265 25 Q278 44 248 62 Q230 58 218 54 Z" fill="#2c7233"/>
+    <path d="M220 54 Q245 35 262 28" fill="none" stroke="#8ae591" stroke-width="2" stroke-linecap="round"/>
+    <path d="M236 44 Q248 40 255 48" fill="none" stroke="#8ae591" stroke-width="1.2" opacity="0.6"/>
+    <!-- Left Leaf -->
+    <path d="M218 56 Q188 32 180 18 Q204 22 222 42 Z" fill="#3a8a43"/>
+    <path d="M217 53 Q196 32 184 22" fill="none" stroke="#a2f3a8" stroke-width="1.8" stroke-linecap="round"/>
+    <!-- Leaf Stem Highlight -->
+    <circle cx="218" cy="54" r="3" fill="#8ae591"/>
+  </g>
+
+  <!-- 3D Acrylic Cup Rim & Flange with Specular Studio Rings -->
+  <ellipse cx="210" cy="180" rx="108" ry="16" fill="url(#m-rim-metal)"/>
+  <ellipse cx="210" cy="180" rx="102" ry="12" fill="#ffffff" opacity="0.4"/>
+  <ellipse cx="210" cy="178" rx="96" ry="8" fill="none" stroke="#ffffff" stroke-width="3" stroke-opacity="0.9"/>
+  <ellipse cx="210" cy="181" rx="96" ry="8" fill="none" stroke="#254d1f" stroke-width="1.5" stroke-opacity="0.6"/>
+</svg>

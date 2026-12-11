@@ -1,0 +1,101 @@
+@model OrderLookupViewModel
+@using DuanNet.Controllers
+@using DuanNet.Models
+@{
+    ViewData["Title"] = "Tra cứu đơn hàng";
+}
+<section class="admin-page order-tracking-page" data-order-code="@(Model.Result?.OrderCode ?? "")" data-order-phone="@(Model.Result?.Phone ?? "")" data-order-status="@(Model.Result?.Status ?? "")" data-order-status-label="@(Model.Result is { } result ? StatusLabels.All.GetValueOrDefault(result.Status, result.Status) : "")" data-order-payment-status="@(Model.Result?.PaymentStatus ?? "")" data-order-payment-status-label="@(Model.Result is { } paymentResult ? PaymentStatusLabels.All.GetValueOrDefault(paymentResult.PaymentStatus, paymentResult.PaymentStatus) : "")" data-order-cancellation-reason="@(Model.Result?.CancellationReason ?? "")" data-order-delivery-status="@(Model.Result?.DeliveryStatus?.ToString() ?? "")" data-order-delivery-status-label="@(Model.Result?.DeliveryStatus is { } ds ? DeliveryStatusLabels.All.GetValueOrDefault(ds, ds.ToString()) : "")" data-order-tracking-number="@(Model.Result?.TrackingNumber ?? "")">
+    <div class="admin-heading compact-heading"><div><span class="eyebrow">DÀNH CHO KHÁCH HÀNG</span><h1>Tra cứu đơn hàng</h1><p>Nhập mã đơn và đúng số điện thoại đã dùng khi đặt hàng.</p></div></div>
+    <form asp-action="TrackOrder" method="post" class="form-card">
+        <div asp-validation-summary="ModelOnly" class="validation-summary"></div>
+        <label asp-for="OrderCode" class="field-label"></label><input asp-for="OrderCode" class="form-control" autocomplete="off" required /><span asp-validation-for="OrderCode" class="field-error"></span>
+        <label asp-for="Phone" class="field-label"></label><input asp-for="Phone" class="form-control" type="tel" autocomplete="tel" required /><span asp-validation-for="Phone" class="field-error"></span>
+        <div class="form-actions"><button class="button button-primary" type="submit">Tra cứu đơn</button></div>
+    </form>
+    @if (Model.SearchCompleted && Model.Result is null)
+    {
+        <div class="notice notice-error" role="status">Không tìm thấy đơn phù hợp. Hãy kiểm tra lại mã đơn và số điện thoại.</div>
+    }
+    @if (Model.Result is { } order)
+    {
+        <section class="panel lookup-result">
+            <div class="panel-heading"><div><span class="eyebrow">ĐƠN HÀNG @order.OrderCode</span><h2>Trạng thái đơn</h2></div><span class="status status-@order.Status.ToLowerInvariant()" data-order-status-display aria-live="polite">@StatusLabels.All[order.Status]</span></div>
+            <dl class="detail-list">
+                <div><dt>Khách hàng</dt><dd>@order.CustomerName</dd></div>
+                <div><dt>Ngày đặt</dt><dd>@StoreClock.ToVietnamTime(order.CreatedAt).ToString("HH:mm · dd/MM/yyyy")</dd></div>
+                @if (order.CompletedAt.HasValue) { <div><dt>Hoàn tất lúc</dt><dd>@StoreClock.ToVietnamTime(order.CompletedAt.Value).ToString("HH:mm · dd/MM/yyyy")</dd></div> }
+                <div><dt>Cách nhận món</dt><dd>@FulfillmentLabels.All.GetValueOrDefault(order.FulfillmentType, order.FulfillmentType)</dd></div>
+                @if (!string.IsNullOrWhiteSpace(order.DeliveryAddress)) { <div><dt>Địa chỉ giao</dt><dd>@order.DeliveryAddress</dd></div> }
+                @if (order.FulfillmentType == "Delivery")
+                {
+                    <div data-order-tracking-row @(string.IsNullOrWhiteSpace(order.TrackingNumber) ? "hidden" : null)><dt>Mã vận đơn</dt><dd><code data-order-tracking-number-display>@order.TrackingNumber</code></dd></div>
+                    <div><dt>Trạng thái giao hàng</dt><dd data-order-delivery-status-display>@(order.DeliveryStatus.HasValue ? DeliveryStatusLabels.All.GetValueOrDefault(order.DeliveryStatus.Value, order.DeliveryStatus.Value.ToString()) : "Quán đang chuẩn bị món")</dd></div>
+                }
+                @if(order.TableNumber.HasValue){<div><dt>Số bàn</dt><dd>@order.TableNumber</dd></div>}
+                <div><dt>Thanh toán</dt><dd>@PaymentLabels.All.GetValueOrDefault(order.PaymentMethod, order.PaymentMethod) · <span data-order-payment-status-display>@PaymentStatusLabels.All.GetValueOrDefault(order.PaymentStatus, order.PaymentStatus)</span></dd></div>
+            </dl>
+            @if (order.FulfillmentType == "Delivery" && order.Status != "Cancelled")
+            {
+                var stepIndex = order.DeliveryStatus switch
+                {
+                    DeliveryStatus.AwaitingPickup => 1,
+                    DeliveryStatus.PickedUp => 2,
+                    DeliveryStatus.InTransit => 3,
+                    DeliveryStatus.Delivered => 4,
+                    _ => 0
+                };
+                <div class="delivery-timeline" data-delivery-timeline>
+                    <div class="delivery-step @(stepIndex >= 1 ? (stepIndex == 1 ? "is-active" : "is-done") : "")" data-step="AwaitingPickup"><span>1</span><strong>Chờ lấy hàng</strong></div>
+                    <div class="delivery-step @(stepIndex >= 2 ? (stepIndex == 2 ? "is-active" : "is-done") : "")" data-step="PickedUp"><span>2</span><strong>Shipper đã nhận</strong></div>
+                    <div class="delivery-step @(stepIndex >= 3 ? (stepIndex == 3 ? "is-active" : "is-done") : "")" data-step="InTransit"><span>3</span><strong>Đang giao</strong></div>
+                    <div class="delivery-step @(stepIndex >= 4 ? "is-done" : "")" data-step="Delivered"><span>4</span><strong>Đã giao</strong></div>
+                </div>
+                @if (!string.IsNullOrWhiteSpace(order.DeliveryAddress))
+                {
+                    var mapQuery = Uri.EscapeDataString(order.DeliveryAddress);
+                    <div class="delivery-map-card">
+                        <div class="delivery-map-header">
+                            <div>
+                                <strong>Bản đồ theo dõi giao hàng</strong>
+                                <small id="shipper-live-status" class="muted" style="display:block;">Chờ shipper bật chia sẻ vị trí...</small>
+                            </div>
+                            <a class="button button-outline" href="https://www.google.com/maps/dir/?api=1&destination=@mapQuery&travelmode=driving" target="_blank" rel="noopener">Mở Google Maps</a>
+                        </div>
+                        <div id="delivery-live-map" class="delivery-map-frame" data-delivery-address="@order.DeliveryAddress" style="height: 280px;"></div>
+                    </div>
+                }
+            }
+            <div class="lookup-order-summary">
+                <div class="order-lines">@foreach (var item in order.Items) { <div class="order-line"><div class="line-quantity">@item.Quantity<span>×</span></div><div class="line-name"><strong>@item.ProductName</strong></div><strong class="line-total">@item.LineTotal.ToString("N0") ₫</strong></div> }</div>
+                <div class="order-grand-total"><span>Tổng thanh toán</span><strong>@order.Total.ToString("N0") ₫</strong></div>
+            </div>
+            @if (order.PaymentMethod == "BankTransfer" && order.PaymentStatus == "Unpaid")
+            {
+                <div class="transfer-payment-box"><h2>Quét mã để chuyển khoản</h2><p>@order.Total.ToString("N0") ₫ · Nội dung <strong>@order.TransferMemo</strong></p>
+                    @if (ViewBag.PaymentQrUrl is string paymentQrUrl && !string.IsNullOrWhiteSpace(paymentQrUrl)) { <img class="transfer-payment-qr" src="@paymentQrUrl" alt="Mã QR chuyển khoản" /> }
+                    else { <p>Cửa hàng chưa cấu hình tài khoản nhận tiền. Vui lòng liên hệ nhân viên.</p> }
+                </div>
+            }
+            @if (!string.IsNullOrWhiteSpace(order.CancellationReason))
+            {
+                <p class="muted" data-order-cancellation-reason>Lý do hủy: @order.CancellationReason</p>
+            }
+            else
+            {
+                <p class="muted" data-order-cancellation-reason hidden></p>
+            }
+        </section>
+        <div id="customer-order-toast" class="notice notice-success" role="status" aria-live="polite" hidden>
+            <span></span><button type="button" class="site-toast-close" aria-label="Đóng thông báo">×</button>
+        </div>
+        @section Scripts {
+            @if (order.FulfillmentType == "Delivery")
+            {
+                <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+                <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+                <script src="~/js/delivery-live-map.js" asp-append-version="true"></script>
+            }
+            <script src="~/js/site-notifications.js" asp-append-version="true"></script>
+        }
+    }
+</section>

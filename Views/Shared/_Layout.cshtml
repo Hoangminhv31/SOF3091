@@ -1,0 +1,223 @@
+@{
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
+    var currentAction = ViewContext.RouteData.Values["action"]?.ToString();
+    var isHomePage = currentController == "Home" && currentAction == "Index";
+    var isAuthPage = currentController == "Auth";
+    var isInternalPortal = User.Identity?.IsAuthenticated == true
+        && currentController is not "Home" and not "Cart"
+        && !(isAuthPage && currentAction is "Login" or "Register" or "ForgotPassword" or "ResetPassword" or "Denied");
+}
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#faf6ee" />
+    <title>@ViewData["Title"] · Mộc Market</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,400;1,600&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/glace.css" asp-append-version="true" />
+    @if (isInternalPortal)
+    {
+        <link rel="stylesheet" href="~/css/admin.css" asp-append-version="true" />
+    }
+</head>
+<body class="@(isHomePage ? "glace-home-active" : "") @(isInternalPortal ? "admin-workspace" : "")">
+@if (isInternalPortal)
+{
+    var isAdmin = User.IsInRole("Admin");
+    <div class="admin-workspace-shell">
+        <aside class="admin-sidebar" aria-label="Menu quản trị">
+            <a class="admin-sidebar-brand" asp-controller="Dashboard" asp-action="Index">
+                <span class="brand-mark">m</span>
+                <span><strong>Mộc Market</strong><small>@(isAdmin ? "Quản lý cửa hàng" : "Không gian nhân viên")</small></span>
+            </a>
+
+            <div class="admin-nav-group">
+                <span class="admin-nav-title">Tổng quan</span>
+                <a class="admin-nav-link @(currentController == "Dashboard" ? "is-active" : "")" asp-controller="Dashboard" asp-action="Index">
+                    <span class="admin-nav-label"><svg class="admin-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>Tổng quan</span>
+                </a>
+            </div>
+
+            <div class="admin-nav-group">
+                <span class="admin-nav-title">Bán hàng &amp; Đơn</span>
+                <a class="admin-nav-link @(currentController == "Orders" && currentAction != "Create" ? "is-active" : "")" asp-controller="Orders" asp-action="Index">
+                    <span class="admin-nav-label"><svg class="admin-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M8 7h8"/><path d="M8 11h8"/><path d="M8 15h5"/></svg>Hóa đơn &amp; Đơn QR</span>
+                    <span class="cart-count" id="qr-order-count" hidden>0</span>
+                </a>
+                @if (!isAdmin)
+                {
+                    <a class="admin-nav-link @(currentController == "Orders" && currentAction == "Create" ? "is-active" : "")" asp-controller="Orders" asp-action="Create">
+                        <span class="admin-nav-label"><svg class="admin-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v8"/><path d="M8 12h8"/></svg>Lập phiếu bán</span>
+                    </a>
+                }
+                <a class="admin-nav-link @(currentController == "Shifts" ? "is-active" : "")" asp-controller="Shifts" asp-action="Index">
+                    <span class="admin-nav-label"><svg class="admin-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Ca làm việc</span>
+                </a>
+            </div>
+
+            <div class="admin-nav-group">
+                <span class="admin-nav-title">Vận hành quán</span>
+                @if (isAdmin)
+            {
+                 <a class="admin-nav-link @(currentController == "Tables" ? "is-active" : "")"
+                 asp-controller="Tables"
+                 asp-action="Index">
+                <span class="admin-nav-label">
+            Quản lý bàn
+        </span>
+    </a>
+}
+                @if (isAdmin)
+                {
+                    <a class="admin-nav-link @(currentController == "Products" ? "is-active" : "")" asp-controller="Products" asp-action="Index">
+                        <span class="admin-nav-label"><svg class="admin-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 8h1a4 4 0 1 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/><path d="M6 2v3"/><path d="M10 2v3"/><path d="M14 2v3"/></svg>Đồ uống</span>
+                    </a>
+                    <a class="admin-nav-link @(currentController == "Categories" ? "is-active" : "")" asp-controller="Categories" asp-action="Index">
+                        <span class="admin-nav-label"><svg class="admin-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2H2v10l9.29 9.29c.94.94 2.48.94 3.42 0l6.58-6.58c.94-.94.94-2.48 0-3.42L12 2Z"/><path d="M7 7h.01"/></svg>Loại đồ uống</span>
+                    </a>
+                }
+            </div>
+
+            @if (isAdmin)
+            {
+                <div class="admin-nav-group">
+                    <span class="admin-nav-title">Quản trị</span>
+                    <a class="admin-nav-link @(currentController == "Staff" ? "is-active" : "")" asp-controller="Staff" asp-action="Index">
+                        <span class="admin-nav-label"><svg class="admin-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>Nhân viên</span>
+                    </a>
+                    <a class="admin-nav-link @(currentController == "Reports" ? "is-active" : "")" asp-controller="Reports" asp-action="Index">
+                        <span class="admin-nav-label"><svg class="admin-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>Báo cáo doanh thu</span>
+                    </a>
+                    <a class="admin-nav-link @(currentController == "Assistant" ? "is-active" : "")" asp-controller="Assistant" asp-action="Index">
+                        <span class="admin-nav-label"><svg class="admin-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Trợ lý AI</span>
+                    </a>
+                    <a class="admin-nav-link @(currentController == "Backups" ? "is-active" : "")" asp-controller="Backups" asp-action="Index">
+                        <span class="admin-nav-label"><svg class="admin-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/></svg>Sao lưu dữ liệu</span>
+                    </a>
+                </div>
+            }
+
+            <div class="admin-sidebar-footer">
+                <a class="admin-nav-link @(isAuthPage ? "is-active" : "")" asp-controller="Auth" asp-action="Profile">
+                    <span class="admin-nav-label"><svg class="admin-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M20 21a8 8 0 1 0-16 0"/></svg>Hồ sơ cá nhân</span>
+                </a>
+                <a class="admin-nav-link" asp-controller="Home" asp-action="Menu">
+                    <span class="admin-nav-label"><svg class="admin-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><path d="M15 3h6v6"/><path d="M10 14 21 3"/></svg>Xem thực đơn khách</span>
+                </a>
+            </div>
+        </aside>
+
+        <div class="admin-workspace-body">
+            <header class="admin-topbar">
+                <div class="admin-topbar-left">
+                    <button type="button" class="admin-menu-toggle" onclick="document.body.classList.toggle('admin-sidebar-open')" aria-label="Mở menu">☰</button>
+                    <h1 class="admin-topbar-title">@ViewData["Title"]</h1>
+                </div>
+                <div class="admin-topbar-right">
+                    <a class="user-pill" asp-controller="Auth" asp-action="Profile">@User.Identity!.Name · @(isAdmin ? "Quản lý" : "Nhân viên")</a>
+                    <form asp-controller="Auth" asp-action="Logout" method="post"><button class="button button-outline" type="submit">Đăng xuất</button></form>
+                </div>
+            </header>
+            <main class="admin-main">
+                @if (TempData["Success"] is string success) { <div class="notice notice-success" role="status">@success</div> }
+                @if (TempData["Error"] is string error) { <div class="notice notice-error" role="alert">@error</div> }
+                @RenderBody()
+            </main>
+        </div>
+    </div>
+}
+else
+{
+    <header class="topbar"><div class="topbar-inner">
+        <a class="brand" asp-controller="Home" asp-action="@(User.Identity?.IsAuthenticated == true ? "Menu" : "Index")"><span class="brand-mark">m</span><span>Mộc <small>MARKET</small></span></a>
+        <nav class="main-nav" aria-label="Điều hướng chính">
+            @if (User.Identity?.IsAuthenticated == true)
+            {
+                <a asp-controller="Dashboard" asp-action="Index">Tổng quan</a>
+                <a asp-controller="Home" asp-action="Menu">Thực đơn</a>
+                @if (User.IsInRole("Admin"))
+                {
+                    <a asp-controller="Products" asp-action="Index">Đồ uống</a><a asp-controller="Categories" asp-action="Index">Loại đồ uống</a>
+                    <a asp-controller="Staff" asp-action="Index">Nhân viên</a><a asp-controller="Orders" asp-action="Index">Hóa đơn</a><a asp-controller="Reports" asp-action="Index">Báo cáo</a>
+                }
+                else
+                {
+                    <a asp-controller="Orders" asp-action="Create">Tạo phiếu bán</a><a asp-controller="Orders" asp-action="Index">Hóa đơn của tôi</a>
+                }
+            }
+            else
+            {
+                <a class="@(currentController == "Home" && currentAction == "Index" ? "is-active" : "")" asp-controller="Home" asp-action="Index">Trang chủ</a>
+                <a class="@(currentController == "Home" && currentAction is "Customer" or "Menu" ? "is-active" : "")" asp-controller="Home" asp-action="Customer">Thực đơn</a>
+                <a class="@(currentController == "Home" && currentAction == "TrackOrder" ? "is-active" : "")" asp-controller="Home" asp-action="TrackOrder">Tra cứu đơn</a>
+            }
+            @if (User.Identity?.IsAuthenticated == true)
+            {
+                <a id="qr-orders-link" asp-controller="Orders" asp-action="Index">Đơn QR <span class="cart-count" id="qr-order-count" hidden>0</span></a>
+            }
+            <a class="nav-cart-link @(currentController == "Cart" ? "is-active" : "")" asp-controller="Cart" asp-action="Index">Giỏ hàng <span class="cart-count" data-cart-count hidden>0</span></a>
+        </nav>
+        <div class="topbar-actions">
+            @if (User.Identity?.IsAuthenticated == true)
+            {
+                <a class="user-pill" asp-controller="Auth" asp-action="Profile">@User.Identity.Name · @(User.IsInRole("Admin") ? "Quản lý" : "Nhân viên")</a>
+                <form asp-controller="Auth" asp-action="Logout" method="post"><button class="button button-quiet" type="submit">Đăng xuất</button></form>
+            }
+            else
+            {
+                <a class="button button-quiet register-link" asp-controller="Auth" asp-action="Register">Đăng ký nhân viên</a>
+                <a class="button button-primary staff-login-link" asp-controller="Auth" asp-action="Login">Chỉ dành cho quản lý và nhân viên <span aria-hidden="true">→</span></a>
+            }
+        </div>
+    </div></header>
+    <main class="page-shell @(isHomePage ? "glace-shell" : "")">
+        @if (TempData["Success"] is string success) { <div class="notice notice-success" role="status">@success</div> }
+        @if (TempData["Error"] is string error) { <div class="notice notice-error" role="alert">@error</div> }
+        @RenderBody()
+    </main>
+    <footer class="site-footer velora-footer">
+        <div class="velora-footer-inner">
+            <div class="velora-footer-brand">
+                <a class="velora-footer-logo" asp-controller="Home" asp-action="Index">
+                    <span>Mộc</span>
+                    <small>MARKET · CAFÉ</small>
+                </a>
+                <p>Không chỉ là một tách cà phê — Mộc Market là nơi lưu giữ hương vị thủ công và những khoảnh khắc thư thái mỗi ngày.</p>
+            </div>
+            <div class="velora-footer-col">
+                <h4>Liên kết nhanh</h4>
+                <a asp-controller="Home" asp-action="Index">Trang chủ</a>
+                <a asp-controller="Home" asp-action="Menu">Thực đơn</a>
+                <a asp-controller="Home" asp-action="TrackOrder">Tra cứu đơn hàng</a>
+                <a asp-controller="Cart" asp-action="Index">Giỏ hàng</a>
+            </div>
+            <div class="velora-footer-col">
+                <h4>Giờ mở cửa</h4>
+                <p><strong>Thứ 2 – Thứ 6</strong><br />07:00 – 21:30</p>
+                <p><strong>Thứ 7 – Chủ nhật</strong><br />07:30 – 22:30</p>
+            </div>
+            <div class="velora-footer-col">
+                <h4>Phục vụ</h4>
+                <p>Đặt món trực tuyến qua mã QR tại bàn hoặc mang đi.</p>
+                <p>Hỗ trợ thanh toán tiền mặt &amp; chuyển khoản VietQR.</p>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <span>© @DateTime.Now.Year Mộc Market · All Rights Reserved.</span>
+            <span>Pha chế thủ công · Phục vụ tận tâm mỗi ngày</span>
+        </div>
+    </footer>
+}
+    <script src="~/js/cart-store.js" asp-append-version="true"></script>
+    <script src="~/js/image-links.js" asp-append-version="true"></script>
+    @if (User.Identity?.IsAuthenticated == true)
+    {
+        <script src="~/js/order-notifications.js" asp-append-version="true"></script>
+    }
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

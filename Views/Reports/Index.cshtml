@@ -1,0 +1,78 @@
+@model ReportViewModel
+@{ ViewData["Title"] = "Báo cáo thống kê"; }
+<section class="admin-page">
+    <div class="admin-heading"><div><span class="eyebrow">CHỈ QUẢN LÝ</span><h1>Báo cáo thống kê</h1><p>Doanh thu chỉ tính hóa đơn đã hoàn tất, không tính hóa đơn đã hủy.</p></div></div>
+    <form method="get" class="panel report-filters">
+        <div><label class="field-label" for="from">Từ ngày</label><input class="form-control" type="date" id="from" name="from" value="@Model.From.ToString("yyyy-MM-dd")" required /></div>
+        <div><label class="field-label" for="to">Đến ngày</label><input class="form-control" type="date" id="to" name="to" value="@Model.To.ToString("yyyy-MM-dd")" required /></div>
+        <div><label class="field-label" for="groupBy">Nhóm theo</label><select class="form-control" id="groupBy" name="groupBy"><option value="day" selected="@(Model.GroupBy == "day")">Ngày</option><option value="month" selected="@(Model.GroupBy == "month")">Tháng</option><option value="product" selected="@(Model.GroupBy == "product")">Đồ uống</option><option value="staff" selected="@(Model.GroupBy == "staff")">Nhân viên</option></select></div>
+        <button class="button button-primary" type="submit">Xem báo cáo</button>
+    </form>
+    <div asp-validation-summary="All" class="validation-summary"></div>
+    <div class="stats-grid report-stats"><article class="stat-card"><span class="stat-label">Doanh thu</span><strong class="stat-money">@Model.TotalRevenue.ToString("N0") ₫</strong><small>trong khoảng đã chọn</small></article><article class="stat-card"><span class="stat-label">Hóa đơn hoàn tất</span><strong>@Model.OrderCount</strong><small>đã thanh toán tại quầy</small></article></div>
+    <section class="panel report-chart-panel" id="report-chart-panel">
+        <div class="report-export-bar">
+            <strong>Biểu đồ doanh thu</strong>
+            <span class="report-export-actions">
+                <a class="button button-outline" id="export-excel" asp-action="ExportExcel" asp-route-from="@Model.From.ToString("yyyy-MM-dd")" asp-route-to="@Model.To.ToString("yyyy-MM-dd")" asp-route-groupBy="@Model.GroupBy">⬇ Excel</a>
+                <a class="button button-outline" id="export-pdf" asp-action="ExportPdf" asp-route-from="@Model.From.ToString("yyyy-MM-dd")" asp-route-to="@Model.To.ToString("yyyy-MM-dd")" asp-route-groupBy="@Model.GroupBy">⬇ PDF</a>
+                <button class="button button-outline" id="export-png" type="button">⬇ PNG</button>
+            </span>
+        </div>
+        <canvas id="report-chart" width="1000" height="360" style="width:100%;max-width:100%;height:auto" aria-label="Biểu đồ doanh thu"></canvas>
+        <p id="report-chart-empty" class="empty-cell" hidden>Không có dữ liệu để vẽ biểu đồ.</p>
+    </section>
+    <section class="panel listing-panel"><div class="table-wrap"><table class="data-table"><thead><tr><th>@(Model.GroupBy switch { "product" => "Đồ uống", "staff" => "Nhân viên", "month" => "Tháng", _ => "Ngày" })</th>@if (Model.GroupBy == "product"){<th>Số lượng bán</th>}<th>Số hóa đơn</th><th>Doanh thu</th></tr></thead><tbody>
+        @foreach (var row in Model.Rows) { <tr><td>@row.Label</td>@if (Model.GroupBy == "product"){<td>@row.Quantity</td>}<td>@row.OrderCount</td><td><strong>@row.Revenue.ToString("N0") ₫</strong></td></tr> }
+        @if (Model.Rows.Count == 0) { <tr><td colspan="4" class="empty-cell">Không có dữ liệu hoàn tất trong khoảng thời gian này.</td></tr> }
+    </tbody></table></div></section>
+</section>
+
+@section Scripts {
+<script>
+(function () {
+    var rows = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Rows.Take(40).Select(r => new { label = r.Label, revenue = r.Revenue })));
+    var title = @Html.Raw(System.Text.Json.JsonSerializer.Serialize($"Doanh thu {Model.From:dd/MM/yyyy} - {Model.To:dd/MM/yyyy}"));
+    var canvas = document.getElementById('report-chart');
+    var empty = document.getElementById('report-chart-empty');
+    if (!canvas) return;
+    var ctx = canvas.getContext('2d');
+    var W = canvas.width, H = canvas.height;
+
+    function draw() {
+        ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, W, H);
+        ctx.fillStyle = '#222'; ctx.font = 'bold 18px Arial'; ctx.fillText(title, 24, 28);
+        if (!rows.length) { canvas.hidden = true; empty.hidden = false; return; }
+        var left = 90, right = 20, top = 50, bottom = 80;
+        var max = Math.max.apply(null, rows.map(function (r) { return r.revenue; })) || 1;
+        var plotW = W - left - right, plotH = H - top - bottom;
+        ctx.strokeStyle = '#ddd'; ctx.fillStyle = '#666'; ctx.font = '12px Arial'; ctx.textAlign = 'right';
+        for (var i = 0; i <= 4; i++) {
+            var y = top + plotH - (plotH * i / 4);
+            ctx.beginPath(); ctx.moveTo(left, y); ctx.lineTo(W - right, y); ctx.stroke();
+            ctx.fillText(Math.round(max * i / 4).toLocaleString('vi-VN'), left - 8, y + 4);
+        }
+        var step = plotW / rows.length, bw = Math.max(4, step * 0.65);
+        rows.forEach(function (r, idx) {
+            var h = plotH * r.revenue / max, x = left + idx * step + (step - bw) / 2, y = top + plotH - h;
+            ctx.fillStyle = '#6D3FCB'; ctx.fillRect(x, y, bw, h);
+            ctx.save(); ctx.translate(left + idx * step + step / 2, top + plotH + 12);
+            ctx.rotate(-Math.PI / 4); ctx.fillStyle = '#444'; ctx.font = '11px Arial'; ctx.textAlign = 'right';
+            ctx.fillText(r.label.length > 18 ? r.label.slice(0, 17) + '…' : r.label, 0, 0); ctx.restore();
+        });
+        ctx.textAlign = 'left';
+    }
+    draw();
+
+    document.getElementById('export-png').addEventListener('click', function () {
+        canvas.toBlob(function (blob) {
+            var a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = @Html.Raw(System.Text.Json.JsonSerializer.Serialize($"BieuDoDoanhThu_{Model.From:yyyyMMdd}_{Model.To:yyyyMMdd}.png"));
+            document.body.appendChild(a); a.click(); a.remove();
+            setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+        }, 'image/png');
+    });
+})();
+</script>
+}

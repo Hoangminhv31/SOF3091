@@ -1,0 +1,4 @@
+@model CategoryFormViewModel
+@{ ViewData["Title"] = "Sửa loại đồ uống"; ViewData["SubmitLabel"] = "Lưu thay đổi"; }
+<section class="admin-page narrow-page"><a class="back-link" asp-action="Index">← Danh sách loại đồ uống</a><div class="admin-heading compact-heading"><div><span class="eyebrow">CẬP NHẬT THỰC ĐƠN</span><h1>Sửa loại đồ uống</h1></div></div><partial name="_CategoryForm" model="Model" /></section>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

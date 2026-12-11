@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Cấu hình chạy test. Visual Studio / "dotnet test" tự đọc file này.
+  Sửa các giá trị bên dưới cho khớp máy của bạn.
+-->
+<RunSettings>
+  <RunConfiguration>
+    <EnvironmentVariables>
+      <!-- Địa chỉ web đang chạy (F5 / dotnet run) để chạy UI test -->
+      <DUANNET_BASE_URL>http://localhost:5214</DUANNET_BASE_URL>
+      <!-- edge (mặc định, Windows nào cũng có) hoặc chrome -->
+		<DUANNET_BROWSER>chrome</DUANNET_BROWSER>      <!-- true = chạy ẩn trình duyệt, false = hiện cửa sổ để xem test chạy -->
+		<DUANNET_HEADLESS>false</DUANNET_HEADLESS>
+      <!-- (Tùy chọn) tài khoản admin thật để chạy test đăng nhập thành công -->
+      <DUANNET_ADMIN_USER>admin</DUANNET_ADMIN_USER>
+      <DUANNET_ADMIN_PASS>MatKhauManhCuaBan</DUANNET_ADMIN_PASS>
+    </EnvironmentVariables>
+  </RunConfiguration>
+</RunSettings>

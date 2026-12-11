@@ -1,0 +1,66 @@
+@{ ViewData["Title"] = "Trợ lý AI"; var hasKey = (bool)(ViewBag.HasApiKey ?? false); }
+<section class="admin-page">
+    <div class="admin-heading"><div><span class="eyebrow">CHỈ QUẢN LÝ</span><h1>Trợ lý AI</h1>
+        <p>Hỏi bằng tiếng Việt về doanh thu, đơn hàng, món bán chạy; trợ lý đọc dữ liệu SQL và có thể xác nhận/hủy đơn.</p></div></div>
+    <div class="panel assistant-panel">
+        @Html.AntiForgeryToken()
+        <div class="assistant-meta">
+            <span id="assistant-mode" class="assistant-badge">@(hasKey ? "Chế độ: Claude API" : "Chế độ: Ngoại tuyến (chưa cấu hình API key)")</span>
+            <label class="assistant-toggle"><input type="checkbox" id="allow-actions" /> Cho phép trợ lý thực hiện thao tác (xác nhận / hủy đơn)</label>
+        </div>
+        <div id="chat-log" class="assistant-log" aria-live="polite">
+            <div class="assistant-msg assistant-bot">Xin chào! Mình có thể giúp bạn xem doanh thu, đơn chờ xác nhận, món bán chạy, tra cứu đơn theo mã và xuất báo cáo.</div>
+        </div>
+        <div class="assistant-suggest">
+            <button type="button" class="button button-outline" data-q="Doanh thu 7 ngày qua">Doanh thu 7 ngày</button>
+            <button type="button" class="button button-outline" data-q="Đơn nào đang chờ xác nhận?">Đơn chờ xác nhận</button>
+            <button type="button" class="button button-outline" data-q="Top món bán chạy tháng này">Món bán chạy</button>
+            <button type="button" class="button button-outline" data-q="Có bao nhiêu đơn theo trạng thái?">Đếm đơn theo trạng thái</button>
+        </div>
+        <div class="assistant-input">
+            <input id="chat-input" class="form-control" type="text" maxlength="1000" placeholder="Nhập câu hỏi… ví dụ: Xác nhận đơn DN1234ABCD" autocomplete="off" />
+            <button id="chat-send" class="button button-primary" type="button">Gửi</button>
+        </div>
+    </div>
+</section>
+@section Scripts {
+<script>
+(function () {
+    var log = document.getElementById('chat-log'), input = document.getElementById('chat-input');
+    var send = document.getElementById('chat-send'), allow = document.getElementById('allow-actions');
+    var token = document.querySelector('input[name="__RequestVerificationToken"]').value;
+    var history = [];
+
+    function add(text, cls, calls) {
+        var d = document.createElement('div'); d.className = 'assistant-msg ' + cls; d.textContent = text;
+        if (calls && calls.length) {
+            var c = document.createElement('div'); c.className = 'assistant-calls';
+            c.textContent = '🔧 Công cụ đã gọi: ' + calls.join(' · '); d.appendChild(c);
+        }
+        log.appendChild(d); log.scrollTop = log.scrollHeight; return d;
+    }
+    async function ask(text) {
+        text = (text || '').trim(); if (!text) return;
+        add(text, 'assistant-user'); input.value = ''; history.push({ role: 'user', content: text });
+        send.disabled = true; var wait = add('Đang xử lý…', 'assistant-bot');
+        try {
+            var res = await fetch('/Assistant/Chat', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'RequestVerificationToken': token },
+                body: JSON.stringify({ messages: history, allowActions: allow.checked })
+            });
+            var data = await res.json();
+            wait.remove();
+            if (!res.ok) { add('❌ ' + (data.error || 'Có lỗi xảy ra.'), 'assistant-bot'); history.pop(); return; }
+            add(data.reply, 'assistant-bot', data.toolCalls);
+            history.push({ role: 'assistant', content: data.reply });
+            document.getElementById('assistant-mode').textContent = data.mode === 'claude' ? 'Chế độ: Claude API' : 'Chế độ: Ngoại tuyến';
+        } catch (e) { wait.remove(); add('❌ Không gửi được yêu cầu.', 'assistant-bot'); history.pop(); }
+        finally { send.disabled = false; input.focus(); }
+    }
+    send.addEventListener('click', function () { ask(input.value); });
+    input.addEventListener('keydown', function (e) { if (e.key === 'Enter') ask(input.value); });
+    document.querySelectorAll('[data-q]').forEach(function (b) { b.addEventListener('click', function () { ask(b.getAttribute('data-q')); }); });
+})();
+</script>
+}

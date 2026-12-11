@@ -1,0 +1,15 @@
+@model StaffFormViewModel
+@{ ViewData["Title"] = "Tạo tài khoản"; }
+<section class="admin-page narrow-page"><a class="back-link" asp-action="Index">← Danh sách nhân viên</a><div class="admin-heading compact-heading"><div><span class="eyebrow">CẤP TÀI KHOẢN</span><h1>Tạo tài khoản</h1><p>Các thông tin liên hệ và mật khẩu đều bắt buộc.</p></div></div>
+    <form asp-action="Create" method="post" class="form-card"><div asp-validation-summary="ModelOnly" class="validation-summary"></div>
+        <label asp-for="FullName" class="field-label"></label><input asp-for="FullName" class="form-control" required /><span asp-validation-for="FullName" class="field-error"></span>
+        <label asp-for="Email" class="field-label"></label><input asp-for="Email" class="form-control" type="email" required /><span asp-validation-for="Email" class="field-error"></span>
+        <label asp-for="Phone" class="field-label"></label><input asp-for="Phone" class="form-control" type="tel" required /><span asp-validation-for="Phone" class="field-error"></span>
+        <label asp-for="Address" class="field-label"></label><input asp-for="Address" class="form-control" />
+        <label asp-for="UserName" class="field-label"></label><input asp-for="UserName" class="form-control" autocomplete="off" required /><span asp-validation-for="UserName" class="field-error"></span>
+        <label asp-for="Password" class="field-label"></label><input asp-for="Password" class="form-control" autocomplete="new-password" required /><span asp-validation-for="Password" class="field-error"></span>
+        <label asp-for="Role" class="field-label"></label><select asp-for="Role" class="form-control"><option value="Staff">Nhân viên</option><option value="Admin">Quản lý</option></select><span asp-validation-for="Role" class="field-error"></span>
+        <div class="form-actions"><a class="button button-quiet" asp-action="Index">Hủy</a><button class="button button-primary" type="submit">Tạo tài khoản →</button></div>
+    </form>
+</section>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

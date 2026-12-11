@@ -1,0 +1,19 @@
+@model SalesOrderEditViewModel
+@using System.Text.Json
+@{ ViewData["Title"] = Model.OrderId == 0 ? "Lập phiếu bán" : "Sửa phiếu bán"; }
+<section class="admin-page narrow-page">
+    <div class="admin-heading"><div><span class="eyebrow">@(Model.OrderId == 0 ? "BÁN HÀNG TẠI QUẦY" : "CHỈ SỬA PHIẾU ĐANG CHỜ")</span><h1>@ViewData["Title"]</h1><p>Chọn món và số lượng. Hệ thống kiểm tra, trừ tồn kho và tự tính tổng tiền.</p></div></div>
+    <form asp-action="@(Model.OrderId == 0 ? "Create" : "Edit")" asp-route-id="@Model.OrderId" method="post" class="panel pos-form" id="sales-form">
+        <div asp-validation-summary="ModelOnly" class="validation-summary"></div>
+        <input asp-for="OrderId" type="hidden" /><input asp-for="LinesJson" type="hidden" id="LinesJson" />
+        @if (Model.OrderId > 0) { <p class="muted">Mã phiếu: @Model.OrderCode</p> }
+        <label asp-for="CustomerName" class="field-label"></label><input asp-for="CustomerName" class="form-control" required /><span asp-validation-for="CustomerName" class="field-error"></span>
+        <label asp-for="Phone" class="field-label"></label><input asp-for="Phone" class="form-control" type="tel" required /><span asp-validation-for="Phone" class="field-error"></span>
+        <label asp-for="Note" class="field-label"></label><textarea asp-for="Note" class="form-control" rows="2"></textarea>
+        <div class="pos-lines-heading"><strong>Đồ uống</strong><button class="button button-outline" type="button" id="add-line">+ Thêm món</button></div>
+        <div id="pos-lines" data-products="@JsonSerializer.Serialize(Model.Products.Select(p => new { id = p.ProductId, name = p.Name, price = p.Price }))" data-initial="@Model.LinesJson"></div>
+        <div class="pos-total"><span>Tổng tiền</span><strong id="pos-total">0 ₫</strong></div>
+        <button class="button button-primary" type="submit">@(Model.OrderId == 0 ? "Lưu phiếu bán" : "Lưu thay đổi") →</button>
+    </form>
+</section>
+@section Scripts { <script src="~/js/sales-form.js" asp-append-version="true"></script><partial name="_ValidationScriptsPartial" /> }

@@ -1,0 +1,9 @@
+@model IReadOnlyList<Product>
+@{ ViewData["Title"] = "Quản lý đồ uống"; }
+<section class="admin-page"><div class="admin-heading"><div><span class="eyebrow">THỰC ĐƠN &amp; TỒN KHO</span><h1>Quản lý đồ uống</h1><p>Thêm, sửa, tìm món và chuyển món ngừng bán.</p></div><a class="button button-primary" asp-action="Create">+ Thêm đồ uống</a></div>
+    <form method="get" class="panel order-search-form"><input class="form-control" type="search" name="search" value="@ViewBag.Search" placeholder="Tìm theo tên đồ uống" /><button class="button button-primary" type="submit">Tìm kiếm</button></form>
+    <section class="panel listing-panel"><div class="table-wrap"><table class="data-table"><thead><tr><th>Đồ uống</th><th>Loại</th><th>Giá bán</th><th>Trạng thái</th><th></th></tr></thead><tbody>
+    @foreach (var p in Model) { <tr><td><div class="table-product"><span class="table-product-icon">@(p.Category.Name.Contains("ăn", StringComparison.OrdinalIgnoreCase) ? "🍟" : p.Category.Name.Contains("trà", StringComparison.OrdinalIgnoreCase) ? "🍵" : p.Category.Name.Contains("bánh", StringComparison.OrdinalIgnoreCase) ? "🥐" : "☕")</span><div><strong>@p.Name</strong><small>@(string.IsNullOrWhiteSpace(p.Description) ? "Chưa có mô tả" : p.Description)</small></div></div></td><td>@p.Category.Name</td><td>@p.Price.ToString("N0") ₫</td><td><span class="status @(p.IsAvailable ? "status-completed" : "status-cancelled")">@(p.IsAvailable ? "Đang bán" : "Tạm hết")</span></td><td><div class="row-actions"><form asp-action="ToggleAvailable" asp-route-id="@p.ProductId" method="post"><button class="small-action @(p.IsAvailable ? "danger-action" : "")" type="submit">@(p.IsAvailable ? "Báo tạm hết" : "Mở bán lại")</button></form><a class="small-action" asp-action="Edit" asp-route-id="@p.ProductId">Sửa</a></div></td></tr> }
+    @if (Model.Count == 0) { <tr><td colspan="5" class="empty-cell">Không tìm thấy đồ uống.</td></tr> }
+    </tbody></table></div></section>
+</section>

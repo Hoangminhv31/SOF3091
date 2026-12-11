@@ -1,0 +1,214 @@
+@model SalesOrder
+@using DuanNet.Controllers
+@using DuanNet.Models
+@{ ViewData["Title"] = "Chi tiết hóa đơn"; }
+<section class="admin-page narrow-page order-detail-page">
+    <a class="back-link" asp-action="Index">← @(User.IsInRole("Admin") ? "Danh sách hóa đơn" : "Hóa đơn của tôi")</a>
+    <div class="order-detail-heading"><div><span class="eyebrow">CHI TIẾT PHIẾU BÁN</span><h1>@Model.OrderCode</h1><p>Lập lúc @StoreClock.ToVietnamTime(Model.CreatedAt).ToString("HH:mm · dd/MM/yyyy")</p></div><span class="status status-@Model.Status.ToLowerInvariant()">@StatusLabels.All[Model.Status]</span></div>
+    @if (Model.PaymentStatus != "Paid" && string.IsNullOrWhiteSpace(Model.TrackingNumber) && (Model.Status == "Pending" || (User.IsInRole("Admin") && Model.Status == "Confirmed"))) { <a class="button button-outline" asp-action="Edit" asp-route-id="@Model.OrderId">Sửa phiếu</a> }
+    @if ((User.IsInRole("Admin") || User.IsInRole("Staff")) && Model.Status == "Pending" && Model.StaffUserId.ToString() == User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value)
+    { <form asp-action="CompleteSale" asp-route-id="@Model.OrderId" method="post" style="display:inline"><button class="button button-primary" type="submit">Hoàn tất thanh toán →</button></form> }
+    @if (Model.Status == "Cancelled" && Model.PaymentStatus == "Paid")
+    { <div class="notice notice-error" role="alert" style="margin-top: 12px;">Đơn đã hủy nhưng khách đã thanh toán — vui lòng hoàn tiền thủ công cho khách.</div> }
+    <div class="detail-columns">
+        <section class="panel detail-panel"><div class="panel-heading"><div><span class="eyebrow">KHÁCH HÀNG</span><h2>Thông tin liên hệ</h2></div></div>
+            <dl class="detail-list"><div><dt>Họ tên</dt><dd>@Model.CustomerName</dd></div><div><dt>Số điện thoại</dt><dd><a href="tel:@Model.Phone">@Model.Phone</a></dd></div><div><dt>Hình thức</dt><dd>@FulfillmentLabels.All.GetValueOrDefault(Model.FulfillmentType, Model.FulfillmentType)</dd></div><div><dt>Thanh toán</dt><dd>@PaymentLabels.All.GetValueOrDefault(Model.PaymentMethod, Model.PaymentMethod) · <span class="status @(Model.PaymentStatus == "Paid" ? "status-completed" : "status-pending")">@PaymentStatusLabels.All.GetValueOrDefault(Model.PaymentStatus, Model.PaymentStatus)</span></dd></div>@if (!string.IsNullOrWhiteSpace(Model.DeliveryAddress)){<div><dt>Địa chỉ giao</dt><dd>@Model.DeliveryAddress · <a href="https://www.google.com/maps/dir/?api=1&destination=@Uri.EscapeDataString(Model.DeliveryAddress)&travelmode=driving" target="_blank" rel="noopener">Chỉ đường từ vị trí hiện tại</a></dd></div>}@if (!string.IsNullOrWhiteSpace(Model.TrackingNumber)){<div><dt>Mã vận đơn</dt><dd><code>@Model.TrackingNumber</code></dd></div>}@if (Model.DeliveryStatus.HasValue){<div><dt>Giao hàng</dt><dd>@DeliveryStatusLabels.All.GetValueOrDefault(Model.DeliveryStatus.Value, Model.DeliveryStatus.Value.ToString())</dd></div>}<div><dt>Ghi chú</dt><dd>@(string.IsNullOrWhiteSpace(Model.Note) ? "Không có" : Model.Note)</dd></div>@if (!string.IsNullOrWhiteSpace(Model.CancellationReason)){<div><dt>Lý do hủy</dt><dd>@Model.CancellationReason</dd></div><div><dt>Người hủy</dt><dd>@(Model.CancelledByStaffUser?.FullName ?? "Tài khoản đã xóa")</dd></div>@if (Model.CancelledAt.HasValue){<div><dt>Thời điểm hủy</dt><dd>@StoreClock.ToVietnamTime(Model.CancelledAt.Value).ToString("HH:mm · dd/MM/yyyy")</dd></div>}}</dl>
+        </section>
+    @if ((User.IsInRole("Admin") && (Model.Status is "Pending" or "Confirmed")) || (User.IsInRole("Staff") && Model.StaffUserId is null && (Model.Status is "Pending" or "Confirmed")))
+        {
+            <section class="panel detail-panel"><div class="panel-heading"><div><span class="eyebrow">QUẢN LÝ</span><h2>Xử lý đơn hàng</h2></div></div>
+                @if (Model.Status == "Pending")
+                {
+                    <p class="muted" style="margin: 0 18px 10px; font-size: 13px;">Bước 1: Xác nhận nhận đơn để bắt đầu chuẩn bị món.</p>
+                    <form asp-action="UpdateStatus" asp-route-id="@Model.OrderId" method="post" class="status-actions">
+                        <button class="button button-primary" type="submit" name="status" value="Confirmed">Xác nhận nhận đơn</button>
+                    </form>
+                    <details style="margin: 12px 18px 0;">
+                        <summary class="muted" style="cursor: pointer; font-size: 13px;">Hủy đơn hàng...</summary>
+                        <form asp-action="UpdateStatus" asp-route-id="@Model.OrderId" method="post" class="status-actions" style="padding: 8px 0 0;">
+                            <input class="form-control" name="cancellationReason" maxlength="300" placeholder="Lý do hủy (bắt buộc)" required />
+                            <button class="button button-danger" type="submit" name="status" value="Cancelled" onclick="return confirm('Xác nhận hủy đơn?')">Xác nhận hủy</button>
+                        </form>
+                    </details>
+                }
+                else
+                {
+                    @if (Model.FulfillmentType == "Delivery")
+                    {
+                        var stepGuide = Model.DeliveryStatus switch
+                        {
+                            null => "Bước 2: Làm món xong thì bấm nút dưới để báo về Telegram gọi shipper.",
+                            DeliveryStatus.AwaitingPickup => "Bước 3: Đã báo Telegram. Bấm khi shipper đã cầm món rời quán.",
+                            DeliveryStatus.PickedUp => "Bước 4: Shipper đã nhận món. Bấm khi bắt đầu chạy giao cho khách.",
+                            DeliveryStatus.InTransit => "Bước 5: Đang giao. Bấm khi khách đã nhận món và trả tiền.",
+                            _ => "Đơn giao hàng đang được xử lý."
+                        };
+                        <p class="muted" style="margin: 0 18px 10px; font-size: 13px;">@stepGuide</p>
+                        <div class="status-actions">
+                            @if (Model.DeliveryStatus is null)
+                            {
+                                <form asp-action="MarkReadyForDelivery" asp-route-id="@Model.OrderId" method="post">
+                                    <button class="button button-primary" type="submit">Pha xong · Gọi Shipper (Báo Telegram)</button>
+                                </form>
+                            }
+                            else if (Model.DeliveryStatus == DeliveryStatus.AwaitingPickup)
+                            {
+                                <form asp-action="UpdateDeliveryStatus" asp-route-id="@Model.OrderId" method="post">
+                                    <button class="button button-primary" type="submit" name="deliveryStatus" value="@DeliveryStatus.PickedUp">Shipper đã nhận món</button>
+                                </form>
+                            }
+                            else if (Model.DeliveryStatus == DeliveryStatus.PickedUp)
+                            {
+                                <form asp-action="UpdateDeliveryStatus" asp-route-id="@Model.OrderId" method="post">
+                                    <button class="button button-primary" type="submit" name="deliveryStatus" value="@DeliveryStatus.InTransit">Bắt đầu đi giao</button>
+                                </form>
+                            }
+                            else if (Model.DeliveryStatus == DeliveryStatus.InTransit)
+                            {
+                                <form asp-action="UpdateDeliveryStatus" asp-route-id="@Model.OrderId" method="post">
+                                    <button class="button button-primary" type="submit" name="deliveryStatus" value="@DeliveryStatus.Delivered">Đã giao xong &amp; Hoàn tất</button>
+                                </form>
+                            }
+                            @if (Model.PaymentStatus == "Unpaid")
+                            {
+                                <form asp-action="MarkAsPaid" asp-route-id="@Model.OrderId" method="post">
+                                    <button class="button button-outline" type="submit">Đã nhận tiền (Thanh toán)</button>
+                                </form>
+                            }
+                        </div>
+                        <div class="status-actions" style="margin-top: 12px; align-items: center;">
+                            <small class="muted">Vị trí bản đồ:</small>
+                            <button type="button" class="button button-outline" id="btn-share-gps">Bật GPS điện thoại</button>
+                            <button type="button" class="small-action" id="btn-simulate-shipper">Chạy thử giả lập</button>
+                            <small id="shipper-gps-status" class="muted"></small>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="status-actions">
+                            <form asp-action="UpdateStatus" asp-route-id="@Model.OrderId" method="post">
+                                <button class="button button-primary" type="submit" name="status" value="Completed">Đã giao khách &amp; Hoàn tất</button>
+                            </form>
+                            @if (Model.PaymentStatus == "Unpaid")
+                            {
+                                <form asp-action="MarkAsPaid" asp-route-id="@Model.OrderId" method="post">
+                                    <button class="button button-outline" type="submit">Đã nhận tiền (Thanh toán)</button>
+                                </form>
+                            }
+                        </div>
+                    }
+                    <details style="margin: 12px 18px 0;">
+                        <summary class="muted" style="cursor: pointer; font-size: 13px;">Tùy chọn khác (Hoàn tất nhanh / Hủy đơn)...</summary>
+                        <div class="status-actions" style="padding: 8px 0 0;">
+                            @if (Model.FulfillmentType == "Delivery")
+                            {
+                                <form asp-action="UpdateStatus" asp-route-id="@Model.OrderId" method="post">
+                                    <button class="button button-outline" type="submit" name="status" value="Completed">Đánh dấu hoàn tất ngay</button>
+                                </form>
+                            }
+                            <form asp-action="UpdateStatus" asp-route-id="@Model.OrderId" method="post" class="status-actions" style="padding:0;">
+                                <input class="form-control" name="cancellationReason" maxlength="300" placeholder="Lý do hủy (bắt buộc)" required />
+                                <button class="button button-danger" type="submit" name="status" value="Cancelled" onclick="return confirm('Xác nhận hủy đơn?')">Hủy đơn</button>
+                            </form>
+                        </div>
+                    </details>
+                }
+            </section>
+        }
+    </div>
+    <section class="panel detail-panel order-lines-panel"><div class="panel-heading"><div><span class="eyebrow">ĐỒ UỐNG KHÁCH ĐẶT</span><h2>Sản phẩm</h2></div><span class="line-count">@Model.Items.Sum(x => x.Quantity) món</span></div>
+        <div class="order-lines">@foreach (var i in Model.Items) { <div class="order-line"><div class="line-quantity">@i.Quantity<span>×</span></div><div class="line-name"><strong>@i.ProductName</strong><small>@i.UnitPrice.ToString("N0") ₫ / món</small></div><strong class="line-total">@i.LineTotal.ToString("N0") ₫</strong></div> }</div>
+        <div class="order-grand-total"><span>Tổng thanh toán</span><strong>@Model.Total.ToString("N0") ₫</strong></div>
+    </section>
+</section>
+
+@if (Model.FulfillmentType == "Delivery" && Model.Status == "Confirmed")
+{
+    <form id="shipper-gps-antiforgery" method="post" hidden>@Html.AntiForgeryToken()</form>
+    @section Scripts {
+        <script>
+            (() => {
+                const shareBtn = document.getElementById('btn-share-gps');
+                const simBtn = document.getElementById('btn-simulate-shipper');
+                const statusEl = document.getElementById('shipper-gps-status');
+                const token = document.querySelector('#shipper-gps-antiforgery input[name="__RequestVerificationToken"]')?.value || '';
+                const endpoint = '@Url.Action("UpdateShipperLocation", "Orders", new { id = Model.OrderId })';
+                let watchId = null;
+                let simTimer = null;
+
+                async function sendLocation(lat, lng) {
+                    try {
+                        const res = await fetch(endpoint, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json', 'RequestVerificationToken': token },
+                            body: JSON.stringify({ lat, lng })
+                        });
+                        if (res.ok && statusEl) {
+                            statusEl.textContent = `Đã phát tọa độ: ${lat.toFixed(5)}, ${lng.toFixed(5)} (${new Date().toLocaleTimeString('vi-VN')})`;
+                        }
+                    } catch {
+                        if (statusEl) statusEl.textContent = 'Lỗi gửi tọa độ lên server.';
+                    }
+                }
+
+                shareBtn?.addEventListener('click', () => {
+                    if (watchId !== null) {
+                        navigator.geolocation.clearWatch(watchId);
+                        watchId = null;
+                        shareBtn.textContent = 'Bật chia sẻ GPS (Shipper)';
+                        if (statusEl) statusEl.textContent = 'Đã tắt chia sẻ GPS.';
+                        return;
+                    }
+                    if (!navigator.geolocation) {
+                        alert('Trình duyệt không hỗ trợ GPS.');
+                        return;
+                    }
+                    if (simTimer) { window.clearInterval(simTimer); simTimer = null; simBtn.textContent = 'Test mô phỏng shipper chạy'; }
+                    shareBtn.textContent = 'Dừng chia sẻ GPS';
+                    if (statusEl) statusEl.textContent = 'Đang lấy tọa độ GPS...';
+                    watchId = navigator.geolocation.watchPosition(
+                        pos => sendLocation(pos.coords.latitude, pos.coords.longitude),
+                        () => { if (statusEl) statusEl.textContent = 'Không lấy được GPS. Hãy bật quyền vị trí.'; },
+                        { enableHighAccuracy: true, maximumAge: 3000, timeout: 10000 }
+                    );
+                });
+
+                simBtn?.addEventListener('click', async () => {
+                    if (simTimer) {
+                        window.clearInterval(simTimer);
+                        simTimer = null;
+                        simBtn.textContent = 'Test mô phỏng shipper chạy';
+                        if (statusEl) statusEl.textContent = 'Đã dừng mô phỏng.';
+                        return;
+                    }
+                    if (watchId !== null) { navigator.geolocation.clearWatch(watchId); watchId = null; shareBtn.textContent = 'Bật chia sẻ GPS (Shipper)'; }
+                    simBtn.textContent = 'Dừng mô phỏng';
+                    let targetLat = 10.9574, targetLng = 106.8427;
+                    const addr = '@Html.Raw(System.Text.Encodings.Web.JavaScriptEncoder.Default.Encode(Model.DeliveryAddress ?? ""))';
+                    if (addr) {
+                        try {
+                            const r = await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q=${encodeURIComponent(addr)}`);
+                            const d = r.ok ? await r.json() : [];
+                            if (d.length > 0) { targetLat = parseFloat(d[0].lat); targetLng = parseFloat(d[0].lon); }
+                        } catch { }
+                    }
+                    let step = 0;
+                    const totalSteps = 10;
+                    const startLat = targetLat - 0.015, startLng = targetLng - 0.015;
+                    const tick = () => {
+                        const t = Math.min(1, step / totalSteps);
+                        sendLocation(startLat + (targetLat - startLat) * t, startLng + (targetLng - startLng) * t);
+                        step++;
+                        if (step > totalSteps) {
+                            window.clearInterval(simTimer);
+                            simTimer = null;
+                            simBtn.textContent = 'Test mô phỏng shipper chạy';
+                        }
+                    };
+                    tick();
+                    simTimer = window.setInterval(tick, 1800);
+                });
+            })();
+        </script>
+    }
+}

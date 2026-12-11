@@ -1,0 +1,27 @@
+@model IReadOnlyList<SalesOrder>
+@using DuanNet.Controllers
+@using DuanNet.Models
+@{
+    ViewData["Title"] = User.IsInRole("Admin") ? "Quản lý hóa đơn" : "Hóa đơn của tôi";
+    var selected = ViewBag.SelectedStatus as string;
+}
+<section class="admin-page">
+    <div class="admin-heading"><div><span class="eyebrow">@(User.IsInRole("Admin") ? "TOÀN BỘ CỬA HÀNG" : "PHIẾU DO BẠN LẬP")</span><h1>@ViewData["Title"]</h1><p>Tìm theo mã, khách hàng, trạng thái và khoảng ngày.</p></div>
+        @if (!User.IsInRole("Admin")) { <a class="button button-primary" asp-action="Create">+ Tạo phiếu</a> }
+        else { <span class="order-total-chip">@ViewBag.TotalCount kết quả</span> }
+    </div>
+    <form method="get" class="panel order-search-form">
+        <input class="form-control" type="search" name="search" value="@ViewBag.Search" placeholder="Mã hóa đơn hoặc tên khách" />
+        <label class="field-label" for="from">Từ ngày</label><input class="form-control" type="date" id="from" name="from" value="@ViewBag.From" />
+        <label class="field-label" for="to">Đến ngày</label><input class="form-control" type="date" id="to" name="to" value="@ViewBag.To" />
+        @if (User.IsInRole("Admin")) { <label class="field-label" for="staffId">Nhân viên</label><select class="form-control" name="staffId" id="staffId"><option value="">Tất cả</option><option value="0" selected="@(ViewBag.StaffId is int selectedStaff && selectedStaff == 0)">Đơn khách qua QR</option>@foreach (var s in (IReadOnlyList<StaffUser>)ViewBag.Staff) { <option value="@s.StaffUserId" selected="@(ViewBag.StaffId == s.StaffUserId)">@s.FullName</option> }</select> }
+        <button class="button button-primary" type="submit">Lọc hóa đơn</button>
+    </form>
+    <div asp-validation-summary="All" class="validation-summary"></div>
+    <div class="filter-row order-filters"><a class="filter-chip @(string.IsNullOrEmpty(selected) ? "active" : "")" asp-action="Index" asp-route-search="@ViewBag.Search" asp-route-from="@ViewBag.From" asp-route-to="@ViewBag.To" asp-route-staffId="@ViewBag.StaffId">Tất cả</a>@foreach (var s in StatusLabels.All) { <a class="filter-chip @(selected == s.Key ? "active" : "")" asp-action="Index" asp-route-status="@s.Key" asp-route-search="@ViewBag.Search" asp-route-from="@ViewBag.From" asp-route-to="@ViewBag.To" asp-route-staffId="@ViewBag.StaffId">@s.Value</a> }</div>
+    <section class="panel listing-panel"><div class="table-wrap"><table class="data-table"><thead><tr><th>Mã hóa đơn</th><th>Khách hàng</th>@if (User.IsInRole("Admin")){<th>Nhân viên</th>}<th>Ngày lập</th><th>Tổng tiền</th><th>Thanh toán</th><th>Trạng thái</th><th></th></tr></thead><tbody>
+        @foreach (var o in Model) { <tr><td><a class="order-code" asp-action="Details" asp-route-id="@o.OrderId">@o.OrderCode</a></td><td><div class="customer-cell"><strong>@o.CustomerName</strong><small>@o.Phone</small></div></td>@if (User.IsInRole("Admin")){<td>@(o.StaffUser?.FullName ?? "Khách đặt qua QR")</td>}<td>@StoreClock.ToVietnamTime(o.CreatedAt).ToString("dd/MM/yyyy HH:mm")</td><td>@o.Total.ToString("N0") ₫</td><td><div class="customer-cell"><span>@PaymentLabels.All.GetValueOrDefault(o.PaymentMethod, o.PaymentMethod)</span><small><span class="status @(o.PaymentStatus == "Paid" ? "status-completed" : "status-pending")">@PaymentStatusLabels.All.GetValueOrDefault(o.PaymentStatus, o.PaymentStatus)</span></small></div></td><td><span class="status status-@o.Status.ToLowerInvariant()">@StatusLabels.All[o.Status]</span></td><td><a class="small-action" asp-action="Details" asp-route-id="@o.OrderId">Chi tiết →</a></td></tr> }
+        @if (Model.Count == 0) { <tr><td colspan="8" class="empty-cell">Không tìm thấy hóa đơn phù hợp.</td></tr> }
+    </tbody></table></div></section>
+    @if ((int)ViewBag.TotalPages > 1) { <nav class="pagination-row" aria-label="Phân trang"><span>Trang @ViewBag.Page / @ViewBag.TotalPages</span><div>@if ((int)ViewBag.Page > 1) { <a class="button button-outline" asp-action="Index" asp-route-page="@((int)ViewBag.Page - 1)" asp-route-status="@selected" asp-route-search="@ViewBag.Search" asp-route-from="@ViewBag.From" asp-route-to="@ViewBag.To" asp-route-staffId="@ViewBag.StaffId">← Trước</a> } @if ((int)ViewBag.Page < (int)ViewBag.TotalPages) { <a class="button button-outline" asp-action="Index" asp-route-page="@((int)ViewBag.Page + 1)" asp-route-status="@selected" asp-route-search="@ViewBag.Search" asp-route-from="@ViewBag.From" asp-route-to="@ViewBag.To" asp-route-staffId="@ViewBag.StaffId">Sau →</a> }</div></nav> }
+</section>

@@ -1,0 +1,53 @@
+@model CartPageViewModel
+@using DuanNet.Services
+@{ ViewData["Title"] = "Giỏ hàng"; }
+<section class="cart-page"><a class="back-link" asp-controller="Home" asp-action="Menu">← Tiếp tục chọn món</a>
+    <div class="cart-page-heading"><div><span class="eyebrow">ĐƠN HÀNG CỦA BẠN</span><h1>Giỏ hàng</h1><p>Kiểm tra món và điền thông tin để cửa hàng xác nhận đơn.</p></div><span class="cart-page-bag">🛍️</span></div>
+    <form asp-controller="Home" asp-action="PlaceOrder" method="post" id="cart-order-form"><input type="hidden" name="CartJson" id="cart-json" value="[]" />
+        <div class="cart-page-grid"><section class="cart-list-panel"><div class="cart-list-heading"><h2>Món đã chọn</h2><span><b id="cart-page-count">0</b> món</span></div>
+            <div class="cart-page-empty" id="cart-empty" hidden><span>🛍️</span><strong>Giỏ hàng đang trống</strong><p>Chọn món trong thực đơn để bắt đầu đặt hàng.</p><a class="button button-outline" asp-controller="Home" asp-action="Menu">Đi đến thực đơn</a></div>
+            <ul class="cart-page-items" id="cart-items" aria-live="polite"></ul><div class="cart-page-footer"><span>Tạm tính</span><strong id="cart-total">0 ₫</strong></div>
+        </section>
+        <aside class="checkout-panel"><h2>Thông tin nhận món</h2><label class="field-label" for="CustomerName">Tên của bạn *</label><input class="form-control" id="CustomerName" name="CustomerName" maxlength="120" autocomplete="name" placeholder="Ví dụ: Minh Anh" required />
+            <label class="field-label" for="Phone">Số điện thoại *</label><input class="form-control" id="Phone" name="Phone" type="tel" maxlength="30" autocomplete="tel" placeholder="09xx xxx xxx" required />
+            <label class="field-label" for="FulfillmentType">Cách nhận món *</label>
+            <select class="form-control" id="FulfillmentType" name="FulfillmentType">
+                <option value="Pickup">Đến lấy mang đi</option>
+                <option value="DineIn">Uống tại quán</option>
+                <option value="Delivery">Giao hàng tận nơi</option>
+            </select>
+            <div id="delivery-address-group" hidden>
+                <label class="field-label" for="City">Tỉnh / Thành phố *</label>
+                <select class="form-control" id="City" name="City">
+                    <option value="">-- Chọn tỉnh / thành phố --</option>
+                    @foreach (var city in DeliveryAreaService.DemoCityOptions)
+                    {
+                        <option value="@city">@city</option>
+                    }
+                </select>
+                <div id="city-unavailable-warning" class="notice notice-error" style="margin: 8px 0; padding: 8px 12px; font-size: 13px;" hidden>
+                    Rất tiếc, quán chỉ giao trong khu vực @DeliveryAreaService.SupportedAreasLabel để đảm bảo đồ uống không bị tan đá / nguội.
+                </div>
+                <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 8px;">
+                    <label class="field-label" for="DeliveryAddress">Địa chỉ giao hàng *</label>
+                    <button type="button" class="button button-outline" id="btn-detect-location" style="min-height: 28px; padding: 2px 10px; font-size: 12px;">📍 Lấy vị trí hiện tại</button>
+                </div>
+                <input class="form-control" id="DeliveryAddress" name="DeliveryAddress" maxlength="300" minlength="8" placeholder="Ví dụ: 10/2 KP4, P. Bửu Long, Biên Hòa, Đồng Nai" />
+                <small class="muted" style="display: block; margin-top: 4px;">Ghi rõ số nhà, phường/xã, TP/huyện (VD: Biên Hòa, Vĩnh Cửu...) để shipper định vị chuẩn.</small>
+            </div>
+            <div id="table-number-group" hidden>
+                <label class="field-label" for="TableNumber">Số bàn *</label>
+                <input class="form-control" id="TableNumber" name="TableNumber" type="number" min="1" max="200" placeholder="Ví dụ: 5" />
+            </div>
+            <label class="field-label" for="PaymentMethod">Phương thức thanh toán *</label>
+            <select class="form-control" id="PaymentMethod" name="PaymentMethod">
+                <option value="Cash">Tiền mặt</option>
+                <option value="BankTransfer">Chuyển khoản (VietQR)</option>
+            </select>
+            <label class="field-label" for="Note">Ghi chú</label><textarea class="form-control" id="Note" name="Note" maxlength="500" rows="3" placeholder="Ít đá, ít ngọt..."></textarea>
+            <button class="button button-primary checkout-button" type="submit" id="checkout-button">Gửi đơn hàng →</button><p class="privacy-note">Nhân viên sẽ liên hệ để xác nhận đơn.</p>
+        </aside></div>
+        <div hidden>@foreach (var p in Model.Products) { <span data-catalog-item data-id="@p.ProductId" data-name="@p.Name" data-price="@p.Price.ToString(System.Globalization.CultureInfo.InvariantCulture)" data-available="@(p.IsAvailable ? "true" : "false")"></span> }</div>
+    </form>
+</section>
+@section Scripts { <script src="~/js/cart-page.js" asp-append-version="true"></script> }

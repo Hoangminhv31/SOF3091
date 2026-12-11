@@ -1,0 +1,461 @@
+@inject DuanNet.Data.StoreDbContext Db
+@{
+    ViewData["Title"] = "Mộc Glacé · Thưởng thức đồ uống lạnh & Quét mã QR";
+    List<DuanNet.Models.Product> featuredProducts = new();
+    try
+    {
+        featuredProducts = Db.Products
+            .Where(x => x.IsAvailable)
+            .OrderByDescending(x => x.CreatedAt)
+            .Take(3)
+            .ToList();
+    }
+    catch
+    {
+        featuredProducts = new();
+    }
+}
+
+<!-- === GLACÉ CINEMATIC HERO STAGE (3D INTERACTIVE) === -->
+<section class="glace-stage" id="glaceStage" data-active-theme="matcha" aria-label="Khu vực trình diễn đồ uống lạnh Glacé 3D">
+    <!-- Big Outline Backdrop Typography with 3D Depth Layer -->
+    <div class="glace-backdrop-text" id="glaceBackdrop" data-depth="-0.6" aria-hidden="true">MATCHA GLACÉ</div>
+
+    <!-- Floating Realistic Botanical & Craft Elements with Parallax Depths -->
+    <img src="/images/glace/coffee-bean.svg" alt="" class="glace-floating-element float-bean-1" data-depth="1.8" aria-hidden="true" />
+    <img src="/images/glace/coffee-bean.svg" alt="" class="glace-floating-element float-bean-2" data-depth="1.2" aria-hidden="true" />
+    <img src="/images/glace/tea-leaf.svg" alt="" class="glace-floating-element float-leaf-1" data-depth="1.6" aria-hidden="true" />
+    <img src="/images/glace/tea-leaf.svg" alt="" class="glace-floating-element float-leaf-2" data-depth="0.9" aria-hidden="true" />
+    <img src="/images/glace/ice-cube.svg" alt="" class="glace-floating-element float-ice-1" data-depth="2.2" aria-hidden="true" />
+
+    <!-- Left & Center: 3D Cup Centerpiece and Story Panel -->
+    <div class="glace-hero-viewport">
+        <div class="glace-hero-split">
+            <!-- Center Beverage 3D Showcase -->
+            <div class="glace-cup-showcase">
+                <div class="glace-cup-frame" id="glaceCupFrame">
+                    <img id="glaceCupImg" class="glace-cup-image" src="/images/glace/matcha-cup.png" alt="Matcha Glacé 3D photorealistic" />
+                    <!-- Dynamic moving 3D specular sheen highlight -->
+                    <div class="glace-cup-sheen" id="glaceSheen" aria-hidden="true"></div>
+                    <!-- Dynamic ground contact shadow -->
+                    <div class="glace-cup-glow" id="glaceCupGlow" aria-hidden="true"></div>
+                </div>
+            </div>
+
+            <!-- Story & Interactive Selector -->
+            <div class="glace-story-panel">
+                <span class="glace-tag">✦ MỘC GLACÉ · 3D COLD CRAFT</span>
+                <h1 id="glaceHeading">Slow Brewed,<br /><em>Served Cold.</em></h1>
+                <p class="glace-drink-name" id="glaceDrinkName">Matcha Tuyết Tuyệt Hảo</p>
+                <p class="glace-story-desc" id="glaceDesc">Trà xanh Uji thượng hạng kết hợp lớp kem tuyết sánh mịn. Tươi mát, thanh tao và tròn vị theo công thức ủ chậm độc quyền.</p>
+
+                <!-- Tasting Notes -->
+                <div class="glace-flavor-stats">
+                    <div class="flavor-stat-item">
+                        <span class="flavor-stat-label">Độ ngọt</span>
+                        <span class="flavor-stat-val" id="statSweet">Dịu nhẹ (30%)</span>
+                    </div>
+                    <div class="flavor-stat-item">
+                        <span class="flavor-stat-label">Hương vị</span>
+                        <span class="flavor-stat-val" id="statFlavor">Matcha & Kem tuyết</span>
+                    </div>
+                    <div class="flavor-stat-item">
+                        <span class="flavor-stat-label">Nhiệt độ</span>
+                        <span class="flavor-stat-val" id="statTemp">Lạnh sâu (-2°C)</span>
+                    </div>
+                </div>
+
+                <!-- 4 Drink Thumbnails Carousel -->
+                <div class="glace-selector-container">
+                    <span class="glace-selector-label">Bộ sưu tập 4 dòng đồ uống đặc trưng:</span>
+                    <div class="glace-selector-row" role="tablist" aria-label="Chọn đồ uống Glacé">
+                        <button type="button" class="glace-thumb-btn active" data-drink="matcha" role="tab" aria-selected="true" title="Matcha Glacé">
+                            <img src="/images/glace/matcha-cup.png" alt="Matcha" />
+                            <span>Matcha</span>
+                        </button>
+                        <button type="button" class="glace-thumb-btn" data-drink="cocoa" role="tab" aria-selected="false" title="Cocoa Iced">
+                            <img src="/images/glace/cocoa-cup.png" alt="Cocoa" />
+                            <span>Cocoa</span>
+                        </button>
+                        <button type="button" class="glace-thumb-btn" data-drink="caramel" role="tab" aria-selected="false" title="Caramel Macchiato">
+                            <img src="/images/glace/caramel-cup.png" alt="Caramel" />
+                            <span>Caramel</span>
+                        </button>
+                        <button type="button" class="glace-thumb-btn" data-drink="berry" role="tab" aria-selected="false" title="Berry Fruit Tea">
+                            <img src="/images/glace/berry-cup.png" alt="Berry" />
+                            <span>Fruit Tea</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- CTA Action Buttons -->
+                <div class="glace-cta-row">
+                    <a class="glace-btn-gold" asp-controller="Home" asp-action="Menu">
+                        <span>Khám phá thực đơn</span>
+                        <span aria-hidden="true">→</span>
+                    </a>
+                    <a class="glace-btn-outline" asp-controller="Home" asp-action="TrackOrder">
+                        <span>Tra cứu đơn hàng</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Right: High-End QR Code Hub (Giữ nguyên toàn bộ mã QR của web) -->
+    <aside class="glace-qr-card" aria-label="Mã QR đặt món trực tuyến">
+        <span class="glace-qr-badge">
+            <span class="glace-qr-pulse" aria-hidden="true"></span>
+            MENU TRỰC TUYẾN · MỞ 24/7
+        </span>
+        <h2>Quét để gọi món</h2>
+        <p>Hướng camera điện thoại vào mã QR để mở thực đơn, đặt món tại bàn hoặc mang đi mà không cần tạo tài khoản.</p>
+
+        <div class="glace-qr-frame">
+            <span class="glace-qr-corner tl" aria-hidden="true"></span>
+            <span class="glace-qr-corner tr" aria-hidden="true"></span>
+            <span class="glace-qr-corner bl" aria-hidden="true"></span>
+            <span class="glace-qr-corner br" aria-hidden="true"></span>
+            <img src="@Url.Action("Qr", "Home")" alt="Mã QR thực đơn Mộc Market" loading="eager" />
+        </div>
+
+        <div class="glace-qr-steps">
+            <span><b>01</b> Quét mã</span>
+            <span><b>02</b> Chọn món</span>
+            <span><b>03</b> Gửi đơn</span>
+        </div>
+
+        <div class="glace-qr-actions">
+            <a class="glace-qr-customer-btn" asp-controller="Home" asp-action="Menu">
+                <span>Mở thực đơn trên trình duyệt</span>
+                <span aria-hidden="true">→</span>
+            </a>
+            <div class="glace-qr-secondary-links">
+                <a asp-controller="Home" asp-action="TrackOrder">Tra cứu đơn</a>
+                <a asp-controller="Auth" asp-action="Login">Dành cho nhân viên</a>
+            </div>
+        </div>
+    </aside>
+</section>
+
+<!-- === CONTINUOUS MARQUEE TICKER === -->
+<div class="glace-ticker-wrap" aria-hidden="true">
+    <div class="glace-ticker">
+        <div class="glace-ticker-item"><span>✦</span> SLOW BREWED</div>
+        <div class="glace-ticker-item"><span>✦</span> FRESH INGREDIENTS</div>
+        <div class="glace-ticker-item"><span>✦</span> SERVED COLD</div>
+        <div class="glace-ticker-item"><span>✦</span> MỘC MARKET</div>
+        <div class="glace-ticker-item"><span>✦</span> CONTACTLESS QR ORDERING</div>
+        <div class="glace-ticker-item"><span>✦</span> ARTISANAL EXPERIENCE</div>
+        <div class="glace-ticker-item"><span>✦</span> VIETQR FAST PAYMENT</div>
+        <div class="glace-ticker-item"><span>✦</span> HANDPICKED COFFEE BEANS</div>
+        <!-- Duplicated for seamless infinite loop -->
+        <div class="glace-ticker-item"><span>✦</span> SLOW BREWED</div>
+        <div class="glace-ticker-item"><span>✦</span> FRESH INGREDIENTS</div>
+        <div class="glace-ticker-item"><span>✦</span> SERVED COLD</div>
+        <div class="glace-ticker-item"><span>✦</span> MỘC MARKET</div>
+        <div class="glace-ticker-item"><span>✦</span> CONTACTLESS QR ORDERING</div>
+        <div class="glace-ticker-item"><span>✦</span> ARTISANAL EXPERIENCE</div>
+        <div class="glace-ticker-item"><span>✦</span> VIETQR FAST PAYMENT</div>
+        <div class="glace-ticker-item"><span>✦</span> HANDPICKED COFFEE BEANS</div>
+    </div>
+</div>
+
+<!-- === FEATURED MENU PRODUCTS === -->
+@if (featuredProducts.Count > 0)
+{
+    <section class="glace-featured-section" aria-labelledby="featured-menu-title">
+        <div class="glace-section-header">
+            <div>
+                <span class="glace-tag">MỘC MARKET · MENU TUYỂN CHỌN</span>
+                <h2 id="featured-menu-title">Gợi ý từ thực đơn hôm nay</h2>
+                <p>Chọn món hợp gu, thông tin và giá thành được cập nhật trực tiếp theo thời gian thực.</p>
+            </div>
+            <a class="glace-view-all" asp-controller="Home" asp-action="Menu">
+                <span>Toàn bộ thực đơn</span>
+                <span aria-hidden="true">→</span>
+            </a>
+        </div>
+
+        <div class="glace-products-grid">
+            @foreach (var product in featuredProducts)
+            {
+                var fallbackImage = "/images/glace/matcha-cup.png";
+                <a class="glace-product-card" asp-controller="Home" asp-action="Menu">
+                    <div class="glace-card-media">
+                        <span class="glace-card-badge">Đồ uống</span>
+                        <img src="@(string.IsNullOrWhiteSpace(product.ImageUrl) ? fallbackImage : product.ImageUrl)" data-fallback-image="@fallbackImage" alt="@product.Name" loading="lazy" />
+                    </div>
+                    <div class="glace-card-body">
+                        <div class="glace-card-title-row">
+                            <h3>@product.Name</h3>
+                            <span class="glace-card-price">@product.Price.ToString("N0") ₫</span>
+                        </div>
+                        <p class="glace-card-desc">@(string.IsNullOrWhiteSpace(product.Description) ? "Thưởng thức món ngon tinh tế tại Mộc Market." : product.Description)</p>
+                        <div class="glace-card-foot">
+                            <span>@(product.IsAvailable ? "Còn món" : "Tạm hết")</span>
+                            <span>Đặt món ngay →</span>
+                        </div>
+                    </div>
+                </a>
+            }
+        </div>
+    </section>
+}
+
+<!-- === THE 3 PILLARS / CRAFT EXPERIENCE === -->
+<section class="glace-pillars-grid" aria-label="Trải nghiệm tại Mộc Market">
+    <div class="glace-pillar-card">
+        <span class="glace-pillar-num">01</span>
+        <h3>Nguyên liệu chọn lọc</h3>
+        <p>Hạt cà phê Arabica thượng hạng, bột matcha Uji nguyên chất và hoa quả nhiệt đới tươi mới mỗi ngày.</p>
+    </div>
+    <div class="glace-pillar-card">
+        <span class="glace-pillar-num">02</span>
+        <h3>Pha chế chậm & Đá trong</h3>
+        <p>Kỹ thuật cold brew chiết xuất tỉ mỉ giúp giữ trọn tầng hương thanh khiết, êm mượt và phục vụ chuẩn lạnh.</p>
+    </div>
+    <div class="glace-pillar-card">
+        <span class="glace-pillar-num">03</span>
+        <h3>Gọi món không tiếp xúc</h3>
+        <p>Quét mã QR tại bàn hoặc đặt mang đi, cập nhật tiến trình đơn hàng theo thời gian thực và thanh toán VietQR tức thì.</p>
+    </div>
+</section>
+
+<!-- === FREQUENTLY ASKED QUESTIONS (FAQ) === -->
+<section class="glace-faq-section" aria-labelledby="glace-faq-title">
+    <div class="glace-faq-heading">
+        <span class="glace-tag">HỖ TRỢ & GIẢI ĐÁP</span>
+        <h2 id="glace-faq-title">Câu hỏi thường gặp</h2>
+        <p>Một vài thông tin giúp bạn đặt món nhanh chóng và thuận tiện hơn.</p>
+    </div>
+    <div class="glace-faq-list">
+        <details class="glace-faq-item">
+            <summary>
+                <span><b>01</b> Mộc Market là cửa hàng gì?</span>
+                <span class="glace-faq-toggle" aria-hidden="true">+</span>
+            </summary>
+            <p>Mộc Market phục vụ cà phê pha chậm, trà lạnh, bánh ngọt và đồ uống thủ công. Bạn có thể xem thực đơn và gửi đơn trực tuyến ngay trên website.</p>
+        </details>
+        <details class="glace-faq-item">
+            <summary>
+                <span><b>02</b> Tôi đặt món bằng mã QR như thế nào?</span>
+                <span class="glace-faq-toggle" aria-hidden="true">+</span>
+            </summary>
+            <p>Dùng camera điện thoại quét mã QR ở khung bên trên, mở thực đơn, chọn món yêu thích rồi điền thông tin để gửi đơn. Bạn không cần tạo tài khoản hay cài ứng dụng.</p>
+        </details>
+        <details class="glace-faq-item">
+            <summary>
+                <span><b>03</b> Làm sao để xem tình trạng đơn hàng?</span>
+                <span class="glace-faq-toggle" aria-hidden="true">+</span>
+            </summary>
+            <p>Sau khi gửi đơn, lưu lại mã đơn và số điện thoại đã dùng. Bạn có thể tra cứu tiến trình chuẩn bị theo thời gian thực tại trang <a asp-controller="Home" asp-action="TrackOrder">Tra cứu đơn</a>.</p>
+        </details>
+        <details class="glace-faq-item">
+            <summary>
+                <span><b>04</b> Tôi có thể chọn dùng tại quán hoặc mang đi không?</span>
+                <span class="glace-faq-toggle" aria-hidden="true">+</span>
+            </summary>
+            <p>Có. Ở bước đặt món, hãy chọn hình thức nhận món (Dùng tại bàn, Đến lấy hoặc Giao hàng). Nếu dùng tại quán, bạn có thể chọn số bàn tương ứng.</p>
+        </details>
+        <details class="glace-faq-item">
+            <summary>
+                <span><b>05</b> Phí giao hàng được tính như thế nào?</span>
+                <span class="glace-faq-toggle" aria-hidden="true">+</span>
+            </summary>
+            <p>Hệ thống tự động tính toán phí giao hàng thông qua đối tác vận chuyển Giao Hàng Nhanh (GHN), hoặc nhân viên sẽ liên hệ xác nhận lộ trình phù hợp với bạn.</p>
+        </details>
+    </div>
+
+    <!-- Staff quick access bar -->
+    <div class="glace-staff-banner">
+        <span>Bạn là nhân viên mới của Mộc Market?</span>
+        <a asp-controller="Auth" asp-action="Register">Đăng ký tài khoản nhân viên <span aria-hidden="true">→</span></a>
+    </div>
+</section>
+
+<!-- === INTERACTIVE SCRIPT: GLACÉ 3D PARALLAX & DRINK SWITCHER === -->
+@section Scripts {
+<script>
+    (function () {
+        const drinks = {
+            matcha: {
+                theme: "matcha",
+                backdrop: "MATCHA GLACÉ",
+                image: "/images/glace/matcha-cup.png",
+                heading: "Slow Brewed,<br /><em>Served Cold.</em>",
+                drinkName: "Matcha Tuyết Tuyệt Hảo",
+                desc: "Trà xanh Uji thượng hạng kết hợp lớp kem tuyết sánh mịn. Tươi mát, thanh tao và tròn vị theo công thức ủ chậm độc quyền.",
+                sweet: "Dịu nhẹ (30%)",
+                flavor: "Matcha & Kem tuyết",
+                temp: "Lạnh sâu (-2°C)"
+            },
+            cocoa: {
+                theme: "cocoa",
+                backdrop: "COCOA ICED",
+                image: "/images/glace/cocoa-cup.png",
+                heading: "Dark Roast,<br /><em>Velvet Cocoa.</em>",
+                drinkName: "Cacao Đậm Vị & Cold Brew",
+                desc: "Cacao nguyên chất hòa quyện cùng espresso đậm đà và sữa béo ngậy. Nốt hương nồng nàn, quyến rũ đánh thức mọi giác quan.",
+                sweet: "Đậm vừa (45%)",
+                flavor: "Cacao & Cà phê",
+                temp: "Mát lạnh (0°C)"
+            },
+            caramel: {
+                theme: "caramel",
+                backdrop: "CARAMEL COLD",
+                image: "/images/glace/caramel-cup.png",
+                heading: "Silky Cream,<br /><em>Salted Caramel.</em>",
+                drinkName: "Caramel Macchiato Đá Xay",
+                desc: "Cà phê Arabica pha chậm rót trên sữa tươi thanh trùng, điểm xuyết dòng sốt caramel béo ngọt và lớp bọt sữa bồng bềnh.",
+                sweet: "Ngọt ngào (60%)",
+                flavor: "Caramel & Vani",
+                temp: "Mát lạnh (2°C)"
+            },
+            berry: {
+                theme: "berry",
+                backdrop: "CITRUS TEA",
+                image: "/images/glace/berry-cup.png",
+                heading: "Sun Infused,<br /><em>Sparkling Fresh.</em>",
+                drinkName: "Trà Trái Cây Nhiệt Đới",
+                desc: "Trà hoa quả nhiệt đới ủ lạnh cùng cam vàng, đào mọng nước và thảo mộc thơm lừng. Sự sảng khoái đánh tan cái nóng.",
+                sweet: "Tự nhiên (25%)",
+                flavor: "Trái mọng & Thảo mộc",
+                temp: "Lạnh buốt (-1°C)"
+            }
+        };
+
+        const stage = document.getElementById("glaceStage");
+        const backdrop = document.getElementById("glaceBackdrop");
+        const cupFrame = document.getElementById("glaceCupFrame");
+        const cupImg = document.getElementById("glaceCupImg");
+        const cupGlow = document.getElementById("glaceCupGlow");
+        const sheen = document.getElementById("glaceSheen");
+        const heading = document.getElementById("glaceHeading");
+        const drinkName = document.getElementById("glaceDrinkName");
+        const desc = document.getElementById("glaceDesc");
+        const statSweet = document.getElementById("statSweet");
+        const statFlavor = document.getElementById("statFlavor");
+        const statTemp = document.getElementById("statTemp");
+        const buttons = document.querySelectorAll(".glace-thumb-btn");
+        const floatElements = document.querySelectorAll(".glace-floating-element");
+
+        // --- 1. CAROUSEL DRINK SWITCHER ---
+        buttons.forEach(btn => {
+            btn.addEventListener("click", function () {
+                const key = this.getAttribute("data-drink");
+                const item = drinks[key];
+                if (!item) return;
+
+                // Update active button state
+                buttons.forEach(b => {
+                    b.classList.remove("active");
+                    b.setAttribute("aria-selected", "false");
+                });
+                this.classList.add("active");
+                this.setAttribute("aria-selected", "true");
+
+                // Cross-fade cup image
+                cupImg.classList.add("fade-out");
+                setTimeout(() => {
+                    cupImg.src = item.image;
+                    cupImg.alt = item.drinkName;
+                    cupImg.classList.remove("fade-out");
+                }, 180);
+
+                // Update theme and backdrop
+                stage.setAttribute("data-active-theme", item.theme);
+                backdrop.textContent = item.backdrop;
+
+                // Update story panel text
+                heading.innerHTML = item.heading;
+                drinkName.textContent = item.drinkName;
+                desc.textContent = item.desc;
+                statSweet.textContent = item.sweet;
+                statFlavor.textContent = item.flavor;
+                statTemp.textContent = item.temp;
+            });
+        });
+
+        // --- 2. INTERACTIVE 3D TILT & PARALLAX ENGINE ---
+        let targetX = 0, targetY = 0;
+        let currentX = 0, currentY = 0;
+        let isHovered = false;
+
+        function update3DPhysics() {
+            // Smooth lerp interpolation
+            currentX += (targetX - currentX) * 0.12;
+            currentY += (targetY - currentY) * 0.12;
+
+            if (isHovered || Math.abs(currentX) > 0.001 || Math.abs(currentY) > 0.001) {
+                // 3D Cup tilt angles
+                const rotateY = currentX * 22; // left/right tilt (deg)
+                const rotateX = -currentY * 18; // up/down tilt (deg)
+                const transZ = 55;
+
+                cupFrame.style.transform = `perspective(1000px) rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg) translateZ(${transZ}px)`;
+
+                // Dynamic ground contact shadow shift
+                if (cupGlow) {
+                    const shadowShiftX = currentX * -20;
+                    const shadowScaleX = 1 + Math.abs(currentX) * 0.18;
+                    cupGlow.style.transform = `translateX(${shadowShiftX.toFixed(1)}px) scaleX(${shadowScaleX.toFixed(2)})`;
+                }
+
+                // Dynamic moving specular glass sheen on cup
+                if (sheen) {
+                    const sheenAngle = 125 + currentX * 45;
+                    const sheenOpacity = 0.35 + Math.abs(currentX) * 0.35;
+                    sheen.style.setProperty("--sheen-angle", `${sheenAngle.toFixed(1)}deg`);
+                    sheen.style.setProperty("--sheen-opacity", sheenOpacity.toFixed(2));
+                }
+
+                // Floating elements depth parallax
+                floatElements.forEach(el => {
+                    const depth = parseFloat(el.getAttribute("data-depth") || "1");
+                    const moveX = currentX * 36 * depth;
+                    const moveY = currentY * 26 * depth;
+                    const rot = currentX * 12 * depth;
+                    el.style.transform = `translate3d(${moveX.toFixed(1)}px, ${moveY.toFixed(1)}px, ${(depth * 25).toFixed(1)}px) rotate(${rot.toFixed(1)}deg)`;
+                });
+
+                // Reverse 3D parallax for background text (deeper illusion)
+                if (backdrop) {
+                    const backX = currentX * -28;
+                    const backY = currentY * -16;
+                    backdrop.style.transform = `translate(-50%, -50%) translate3d(${backX.toFixed(1)}px, ${backY.toFixed(1)}px, -80px)`;
+                }
+            }
+
+            requestAnimationFrame(update3DPhysics);
+        }
+
+        // Start animation loop
+        requestAnimationFrame(update3DPhysics);
+
+        // Stage mousemove event listener
+        stage.addEventListener("mousemove", function (e) {
+            isHovered = true;
+            const rect = stage.getBoundingClientRect();
+            // Normalized coordinates: -0.5 to +0.5
+            targetX = (e.clientX - rect.left) / rect.width - 0.5;
+            targetY = (e.clientY - rect.top) / rect.height - 0.5;
+
+            // Move studio spotlight position with mouse
+            const spotX = ((e.clientX - rect.left) / rect.width) * 100;
+            const spotY = ((e.clientY - rect.top) / rect.height) * 100;
+            stage.style.setProperty("--spotlight-x", `${spotX.toFixed(1)}%`);
+            stage.style.setProperty("--spotlight-y", `${spotY.toFixed(1)}%`);
+        });
+
+        // Stage mouseleave - smooth reset
+        stage.addEventListener("mouseleave", function () {
+            isHovered = false;
+            targetX = 0;
+            targetY = 0;
+            stage.style.setProperty("--spotlight-x", "45%");
+            stage.style.setProperty("--spotlight-y", "55%");
+        });
+    })();
+</script>
+}

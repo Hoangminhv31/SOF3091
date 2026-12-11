@@ -1,0 +1,40 @@
+@model DashboardViewModel
+@using DuanNet.Models
+@using DuanNet.Controllers
+@{
+    ViewData["Title"] = "Tổng quan";
+    var isManager = User.IsInRole("Admin");
+}
+<section class="admin-page">
+    <div class="admin-heading"><div><span class="eyebrow">@(isManager ? "KHU VỰC QUẢN LÝ" : "KHU VỰC NHÂN VIÊN")</span><h1>Chào mừng, @User.Identity?.Name <span class="wave">✳</span></h1><p>@(isManager ? "Đây là tình hình cửa hàng hôm nay." : "Chúc bạn có một ca làm việc hiệu quả.")</p></div>
+        @if (!isManager) { <a class="button button-primary" asp-controller="Orders" asp-action="Create">Tạo phiếu bán hàng →</a> }
+        else { <a class="button button-primary" asp-controller="Reports" asp-action="Index">Xem báo cáo →</a> }
+    </div>
+    <div class="stats-grid">
+        <article class="stat-card"><span class="stat-label">Sản phẩm đang bán</span><strong>@Model.ProductCount</strong><small>món trong menu</small></article>
+        <article class="stat-card"><span class="stat-label">Đơn chờ xác nhận</span><strong>@Model.PendingOrderCount</strong><small>@(isManager ? "toàn cửa hàng" : "phiếu của bạn")</small></article>
+        <article class="stat-card"><span class="stat-label">Đơn hôm nay</span><strong>@Model.TodayOrderCount</strong><small>theo giờ Việt Nam</small></article>
+        <article class="stat-card"><span class="stat-label">Doanh thu hoàn tất hôm nay</span><strong class="stat-money">@Model.TodayRevenue.ToString("N0") <small>₫</small></strong><small>đơn hoàn tất</small></article>
+    </div>
+    <div class="dashboard-columns">
+        <section class="panel recent-orders"><div class="panel-heading"><div><span class="eyebrow">CẬP NHẬT MỚI</span><h2>@(isManager ? "Hóa đơn gần đây" : "Phiếu của bạn gần đây")</h2></div><a class="text-link" asp-controller="Orders" asp-action="Index">Xem tất cả →</a></div>
+            @if (Model.RecentOrders.Count == 0) { <div class="empty-inline">Chưa có hóa đơn nào.</div> }
+            else { <div class="table-wrap"><table class="data-table"><thead><tr><th>Mã hóa đơn</th><th>Khách hàng</th><th>Thời gian</th><th>Tổng</th><th>Trạng thái</th></tr></thead><tbody>
+                @foreach (var o in Model.RecentOrders) { <tr><td><a asp-controller="Orders" asp-action="Details" asp-route-id="@o.OrderId" class="order-code">@o.OrderCode</a></td><td>@o.CustomerName</td><td>@StoreClock.ToVietnamTime(o.CreatedAt).ToString("dd/MM HH:mm")</td><td>@o.Total.ToString("N0") ₫</td><td><span class="status status-@o.Status.ToLowerInvariant()">@StatusLabels.All[o.Status]</span></td></tr> }
+            </tbody></table></div> }
+        </section>
+        @if (isManager)
+        {
+            <aside class="panel approval-panel"><div class="panel-heading"><div><span class="eyebrow">TÀI KHOẢN NHÂN VIÊN</span><h2>Chờ quản lý duyệt</h2></div><span class="approval-count">@Model.PendingStaffCount</span></div>
+                @if (Model.PendingStaff.Count == 0) { <div class="approval-empty"><strong>Không có yêu cầu mới</strong><p>Đăng ký nhân viên mới sẽ hiện ở đây.</p></div> }
+                else { <div class="pending-staff-list">@foreach (var s in Model.PendingStaff) { <article class="pending-staff-card"><div class="pending-staff-info"><strong>@s.FullName</strong><span>@s.UserName · @s.Email</span><small>@s.Phone</small></div><div class="pending-staff-actions"><form asp-controller="Staff" asp-action="Approve" asp-route-id="@s.StaffUserId" method="post"><button class="button button-primary" type="submit">Duyệt</button></form><form asp-controller="Staff" asp-action="Reject" asp-route-id="@s.StaffUserId" method="post"><button class="small-action danger-action" type="submit">Từ chối</button></form></div></article> }</div><a class="text-link approval-all-link" asp-controller="Staff" asp-action="Index">Quản lý tất cả tài khoản →</a> }
+            </aside>
+        }
+        else
+        {
+            <aside class="panel dashboard-quick-links"><div class="panel-heading"><div><span class="eyebrow">LỐI TẮT</span><h2>Công việc của bạn</h2></div></div>
+                <a asp-controller="Orders" asp-action="Create">Lập phiếu bán hàng <b>→</b></a><a asp-controller="Orders" asp-action="Index">Hóa đơn của tôi <b>→</b></a><a asp-controller="Auth" asp-action="Profile">Thông tin cá nhân <b>→</b></a>
+            </aside>
+        }
+    </div>
+</section>

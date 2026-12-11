@@ -1,0 +1,17 @@
+@baseUrl = http://localhost:5214
+@orderCode = REPLACE_WITH_ORDER_CODE
+@customerPhone = REPLACE_WITH_CUSTOMER_PHONE
+
+### Open the customer portal
+GET {{baseUrl}}/customer?tableNumber=1
+
+### Open the order lookup page
+GET {{baseUrl}}/track-order
+
+### Read an order status after supplying its code and phone
+GET {{baseUrl}}/track-order/status?code={{orderCode}}&phone={{customerPhone}}
+Accept: application/json
+
+### Read pending QR orders (requires staff or admin authentication)
+GET {{baseUrl}}/Orders/PendingQrCount
+Accept: application/json

@@ -1,0 +1,25 @@
+@model EmployeeRegistrationViewModel
+@{ ViewData["Title"] = "Đăng ký nhân viên"; }
+<section class="login-page">
+    <div class="login-decoration">
+        <span class="brand-mark brand-mark-large">m</span><span class="eyebrow">MỘC MARKET · ĐỘI NGŨ</span>
+        <h1>Cùng nhau<br /><em>làm điều tốt.</em></h1>
+        <p>Gửi đăng ký tài khoản nhân viên. Quản lý sẽ xem và duyệt trước khi bạn có thể đăng nhập.</p>
+        <div class="login-orbit">✳</div>
+    </div>
+    <div class="login-form-wrap"><div class="login-card">
+        <span class="eyebrow">TÀI KHOẢN NHÂN VIÊN</span><h2>Đăng ký</h2><p class="muted">Các mục có dấu * là bắt buộc. Tài khoản sẽ chờ quản lý duyệt.</p>
+        <form asp-action="Register" method="post">
+            <div asp-validation-summary="ModelOnly" class="validation-summary"></div>
+            <label asp-for="FullName" class="field-label"></label><input asp-for="FullName" class="form-control" autocomplete="name" placeholder="Họ và tên" required /><span asp-validation-for="FullName" class="field-error"></span>
+            <label asp-for="Email" class="field-label"></label><input asp-for="Email" class="form-control" autocomplete="email" placeholder="email@example.com" required /><span asp-validation-for="Email" class="field-error"></span>
+            <label asp-for="Phone" class="field-label"></label><input asp-for="Phone" class="form-control" autocomplete="tel" placeholder="Số điện thoại" required /><span asp-validation-for="Phone" class="field-error"></span>
+            <label asp-for="UserName" class="field-label"></label><input asp-for="UserName" class="form-control" autocomplete="username" placeholder="Tên đăng nhập (ít nhất 3 ký tự)" required /><span asp-validation-for="UserName" class="field-error"></span>
+            <label asp-for="Password" class="field-label"></label><input asp-for="Password" class="form-control" autocomplete="new-password" placeholder="Tối thiểu 8 ký tự, có chữ hoa, chữ thường và số" required /><span asp-validation-for="Password" class="field-error"></span>
+            <label asp-for="ConfirmPassword" class="field-label"></label><input asp-for="ConfirmPassword" class="form-control" autocomplete="new-password" placeholder="Nhập lại mật khẩu" required /><span asp-validation-for="ConfirmPassword" class="field-error"></span>
+            <button class="button button-primary login-submit" type="submit">Gửi đăng ký <span>→</span></button>
+        </form>
+        <a class="back-to-menu" asp-action="Login">Đã có tài khoản? Đăng nhập</a><a class="back-to-menu" asp-controller="Home" asp-action="Index">← Quay lại trang QR</a>
+    </div></div>
+</section>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

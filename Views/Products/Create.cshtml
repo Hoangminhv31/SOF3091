@@ -1,0 +1,4 @@
+@model ProductFormViewModel
+@{ ViewData["Title"] = "Thêm đồ uống"; ViewData["SubmitLabel"] = "Lưu đồ uống"; }
+<section class="admin-page narrow-page"><a class="back-link" asp-action="Index">← Danh sách đồ uống</a><div class="admin-heading compact-heading"><div><span class="eyebrow">THỰC ĐƠN</span><h1>Thêm đồ uống</h1><p>Nhập thông tin món để khách có thể xem và đặt hàng.</p></div></div><partial name="_ProductForm" model="Model" /></section>
+@section Scripts { <partial name="_ValidationScriptsPartial" /><script src="~/js/image-links.js" asp-append-version="true"></script> }

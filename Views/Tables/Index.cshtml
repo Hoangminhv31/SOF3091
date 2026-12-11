@@ -1,0 +1,12 @@
+@model IEnumerable<int>
+@{ ViewData["Title"] = "Mã QR theo bàn"; }
+<section class="admin-page">
+    <div class="admin-heading"><div><span class="eyebrow">ĐẶT MÓN TẠI BÀN</span><h1>QR cho @Model.Count() bàn</h1><p>In mã và đặt ở từng bàn. Đơn của khách sẽ được gắn đúng số bàn.</p></div><button class="button button-outline no-print" onclick="window.print()" type="button">In tất cả mã</button></div>
+    <div class="table-qr-grid">
+        @foreach (var table in Model)
+        {
+            <article class="panel table-qr-card"><h2>Bàn @table</h2><img src="@Url.Action("Qr", "Tables", new { tableNumber = table })" alt="QR gọi món bàn @table" /><p>Quét để xem thực đơn và gọi món</p><strong>Mộc Market · Bàn @table</strong></article>
+        }
+    </div>
+</section>
+@section Scripts { <style>@@media print { .topbar, .site-footer, .no-print { display:none !important; } .table-qr-grid { grid-template-columns:repeat(2,1fr) !important; } .table-qr-card { break-inside:avoid; box-shadow:none !important; } }</style> }

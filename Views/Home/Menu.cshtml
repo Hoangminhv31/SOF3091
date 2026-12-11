@@ -1,0 +1,123 @@
+@model ShopViewModel
+@{
+    ViewData["Title"] = "Thực đơn";
+    var specialProduct = Model.Products.FirstOrDefault(x => x.IsAvailable);
+}
+<section class="shop-hero velora-hero">
+    <div class="hero-copy">
+        <span class="velora-script-eyebrow">Savor the moment</span>
+        <h1>MỘC MARKET</h1>
+        <p class="velora-hero-tagline">CÀ PHÊ &bull; BÁNH NGỌT &bull; TRÀ THỦ CÔNG</p>
+        <div class="velora-ornament" aria-hidden="true"><span>&#10022;</span></div>
+        <p class="velora-hero-desc">Nơi từng hương vị được chăm chút tỉ mỉ. Từ bánh nướng thơm bơ đến ly cà phê pha mới mỗi ngày, trọn vẹn cảm xúc trong từng ngụm thưởng thức.</p>
+        <div class="velora-hero-actions">
+            <a class="button button-primary" href="#menu-title">Khám phá thực đơn <span aria-hidden="true">→</span></a>
+            <a class="button button-outline" asp-controller="Home" asp-action="TrackOrder">Tra cứu đơn hàng</a>
+        </div>
+    </div>
+    <div class="hero-art velora-hero-visual" aria-hidden="true">
+        <div class="velora-plate-glow"></div>
+        <div class="velora-cup-backdrop">
+            <img src="/images/glace/matcha-cup.png" alt="" class="velora-hero-img-back" decoding="async" />
+        </div>
+        <div class="velora-plate-main">
+            <img src="/images/glace/caramel-cup.png" alt="" class="velora-hero-img-front" decoding="async" fetchpriority="high" />
+        </div>
+        <span class="hero-label">made with care<br /><b>Mộc Market</b></span>
+    </div>
+</section>
+
+<section class="velora-feature-strip" aria-label="Giá trị tại Mộc Market">
+    <div class="velora-feature-item">
+        <span class="velora-feature-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>
+        </span>
+        <div>
+            <strong>Nguyên liệu tuyển chọn</strong>
+            <small>Chọn lọc kỹ lưỡng cho hương vị thuần khiết</small>
+        </div>
+    </div>
+    <div class="velora-feature-item">
+        <span class="velora-feature-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M17 8h1a4 4 0 1 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/><path d="M6 2v3M10 2v3M14 2v3"/></svg>
+        </span>
+        <div>
+            <strong>Pha chế thủ công</strong>
+            <small>Thực hiện tỉ mỉ bởi đội ngũ barista tận tâm</small>
+        </div>
+    </div>
+    <div class="velora-feature-item">
+        <span class="velora-feature-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+        </span>
+        <div>
+            <strong>Không gian ấm cúng</strong>
+            <small>Góc nhỏ thư thái để nghỉ ngơi và trò chuyện</small>
+        </div>
+    </div>
+    <div class="velora-feature-item">
+        <span class="velora-feature-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
+        </span>
+        <div>
+            <strong>Chăm chút từng chi tiết</strong>
+            <small>Phục vụ nhanh chóng qua QR tại bàn &amp; mang đi</small>
+        </div>
+    </div>
+</section>
+
+<section class="menu-section" aria-labelledby="menu-title"><div class="section-heading"><div><span class="eyebrow">OUR SIGNATURE MENU · CHỌN MÓN CỦA BẠN</span><h2 id="menu-title">Menu <span>thân quen</span></h2></div><label class="search-box"><span aria-hidden="true">⌕</span><input id="menu-search" type="search" placeholder="Tìm món ngon..." aria-label="Tìm sản phẩm" /></label></div>
+    <div class="category-filters" role="group" aria-label="Lọc danh mục"><button class="filter-chip active" type="button" data-category="all">Tất cả <span>@Model.Products.Count</span></button>
+        @foreach (var category in Model.Categories) { var count = Model.Products.Count(x => x.CategoryId == category.CategoryId); <button class="filter-chip" type="button" data-category="@category.CategoryId">@category.Name <span>@count</span></button> }
+    </div>
+    @if (Model.Products.Count == 0) { <div class="empty-state"><span>☕</span><h3>Thực đơn đang được cập nhật</h3><p>Vui lòng quay lại sau nhé.</p></div> }
+    else
+    {
+        <div class="product-grid" id="product-grid">
+        @foreach (var product in Model.Products)
+        {
+            var icon = product.Category.Name.Contains("ăn", StringComparison.OrdinalIgnoreCase) ? "🍟" : product.Category.Name.Contains("bánh", StringComparison.OrdinalIgnoreCase) ? "🥐" : product.Category.Name.Contains("trà", StringComparison.OrdinalIgnoreCase) ? "🍵" : "☕";
+            <article class="product-card" data-product-card data-category="@product.CategoryId" data-search="@($"{product.Name} {product.Description} {product.Category.Name}".ToLowerInvariant())">
+                <div class="product-art">@if (!string.IsNullOrWhiteSpace(product.ImageUrl)) { <img src="@product.ImageUrl" alt="@product.Name" loading="lazy" decoding="async" /><span class="broken-image-label" hidden>Không tải được ảnh</span> } else { <span aria-hidden="true">@icon</span> }<span class="product-category">@product.Category.Name</span></div>
+                <div class="product-info"><div class="product-title-row"><h3>@product.Name</h3><span class="stock-note">@(product.IsAvailable ? "Còn món" : "Tạm hết")</span></div><p>@product.Description</p>
+                    <div class="product-footer"><strong>@product.Price.ToString("N0") <small>₫</small></strong><button class="add-button" type="button" data-add-product data-id="@product.ProductId" data-name="@product.Name" data-price="@product.Price.ToString(System.Globalization.CultureInfo.InvariantCulture)" data-available="@(product.IsAvailable ? "true" : "false")" aria-label="Thêm @product.Name vào giỏ" disabled="@(!product.IsAvailable ? "disabled" : null)">@(product.IsAvailable ? "+ Thêm" : "Tạm hết")</button></div>
+                </div>
+            </article>
+        }
+        </div>
+        <div class="empty-state search-empty" id="search-empty" hidden><span>⌕</span><h3>Chưa tìm thấy món phù hợp</h3><p>Hãy thử từ khóa khác nhé.</p></div>
+    }
+    <div class="cart-toast" id="cart-toast" role="status" aria-live="polite" hidden></div>
+</section>
+
+<section class="velora-editorial-row" aria-label="Món gợi ý và cảm nhận khách hàng">
+    <div class="velora-special-card">
+        <div class="velora-special-copy">
+            <span class="velora-special-script">Món gợi ý hôm nay</span>
+            <h3>@(specialProduct?.Name ?? "Hương vị đặc trưng Mộc Market")</h3>
+            <p>@(string.IsNullOrWhiteSpace(specialProduct?.Description) ? "Thức uống pha mới theo công thức riêng, cân bằng giữa vị đậm đà và hậu vị thanh mát." : specialProduct.Description)</p>
+            @if (specialProduct is not null)
+            {
+                <div class="velora-special-price">@specialProduct.Price.ToString("N0") ₫</div>
+            }
+            <a class="velora-special-btn" href="#menu-title">Xem trong thực đơn</a>
+        </div>
+        <div class="velora-special-media" aria-hidden="true">
+            <img src="@(!string.IsNullOrWhiteSpace(specialProduct?.ImageUrl) ? specialProduct.ImageUrl : "/images/glace/berry-cup.png")" alt="" loading="lazy" decoding="async" />
+        </div>
+    </div>
+    <div class="velora-quote-card">
+        <span class="velora-quote-mark" aria-hidden="true">&ldquo;</span>
+        <blockquote>
+            Mộc Market là góc nhỏ thư giãn quen thuộc mỗi ngày. Cà phê luôn thơm mới, bánh ngọt mềm mịn và gọi món qua QR cực kỳ tiện lợi.
+        </blockquote>
+        <div class="velora-quote-author">
+            <span class="velora-quote-avatar" aria-hidden="true">M</span>
+            <div>
+                <strong>Khách hàng thân thiết</strong>
+                <div class="velora-stars" aria-label="5 trên 5 sao">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+            </div>
+        </div>
+    </div>
+</section>
+@section Scripts { <script src="~/js/shop.js" asp-append-version="true"></script> }

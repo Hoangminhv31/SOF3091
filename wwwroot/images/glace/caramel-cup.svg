@@ -1,0 +1,128 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 540" width="100%" height="100%">
+  <defs>
+    <!-- Soft Ambient Ground Shadow -->
+    <radialGradient id="ca-ground-shadow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#000000" stop-opacity="0.75"/>
+      <stop offset="50%" stop-color="#000000" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#000000" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- Studio Softbox Rim Highlight -->
+    <linearGradient id="ca-rim-metal" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.9"/>
+      <stop offset="15%" stop-color="#faedd2" stop-opacity="0.6"/>
+      <stop offset="50%" stop-color="#ffffff" stop-opacity="1"/>
+      <stop offset="85%" stop-color="#c99c54" stop-opacity="0.6"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0.95"/>
+    </linearGradient>
+
+    <!-- Deep 3D Caramel Macchiato Liquid Gradient -->
+    <linearGradient id="ca-liquid-body" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#4e2c14"/>
+      <stop offset="25%" stop-color="#6e421d"/>
+      <stop offset="55%" stop-color="#cf8835"/>
+      <stop offset="78%" stop-color="#fae2af"/>
+      <stop offset="100%" stop-color="#fff9ed"/>
+    </linearGradient>
+
+    <!-- 3D Whipped Cream Volumetric Gradient -->
+    <radialGradient id="ca-cream-volume" cx="42%" cy="38%" r="62%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="45%" stop-color="#fdfaf3"/>
+      <stop offset="75%" stop-color="#f7e6ca"/>
+      <stop offset="92%" stop-color="#d9b682"/>
+      <stop offset="100%" stop-color="#a47d47"/>
+    </radialGradient>
+
+    <!-- Cylindrical 3D Plastic Cup Specular Glare -->
+    <linearGradient id="ca-cup-glare" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.65"/>
+      <stop offset="12%" stop-color="#ffffff" stop-opacity="0.15"/>
+      <stop offset="30%" stop-color="#ffffff" stop-opacity="0"/>
+      <stop offset="70%" stop-color="#ffffff" stop-opacity="0.05"/>
+      <stop offset="88%" stop-color="#ffffff" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0.8"/>
+    </linearGradient>
+
+    <!-- 3D Crystalline Ice Refraction -->
+    <linearGradient id="ca-ice-facet" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.9"/>
+      <stop offset="60%" stop-color="#ebd8b5" stop-opacity="0.5"/>
+      <stop offset="100%" stop-color="#9e6d2c" stop-opacity="0.2"/>
+    </linearGradient>
+
+    <!-- Golden Liquid Caramel Syrup -->
+    <linearGradient id="ca-syrup" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffb703"/>
+      <stop offset="50%" stop-color="#d4791e"/>
+      <stop offset="100%" stop-color="#8c470a"/>
+    </linearGradient>
+  </defs>
+
+  <ellipse cx="210" cy="510" rx="145" ry="22" fill="url(#ca-ground-shadow)"/>
+  <ellipse cx="210" cy="510" rx="95" ry="12" fill="#000000" opacity="0.6"/>
+  <ellipse cx="210" cy="180" rx="108" ry="16" fill="#2d1709" opacity="0.8"/>
+
+  <!-- Liquid Body -->
+  <path d="M106 180 L135 480 Q138 494 156 494 L264 494 Q282 494 285 480 L314 180 Z" fill="url(#ca-liquid-body)"/>
+
+  <!-- Swirls of Salted Caramel Drippings -->
+  <path d="M112 250 Q165 210 215 260 T308 225 L310 270 Q255 315 195 275 T116 300 Z" fill="url(#ca-syrup)" opacity="0.75"/>
+  <path d="M120 335 Q175 295 230 350 T300 320 L296 370 Q235 410 185 360 T124 390 Z" fill="#f5c276" opacity="0.8"/>
+  <path d="M128 415 Q180 385 225 425 T288 400 L282 455 Q225 475 178 440 T131 455 Z" fill="#ffffff" opacity="0.85"/>
+
+  <!-- 3D Crystalline Ice Cubes Submerged -->
+  <g id="ca-ice-layer" opacity="0.9">
+    <g transform="translate(145, 215) rotate(12)">
+      <polygon points="0,15 25,0 52,12 28,28" fill="url(#ca-ice-facet)" stroke="#ffffff" stroke-width="1.5"/>
+      <polygon points="0,15 28,28 28,58 0,44" fill="#deb887" fill-opacity="0.4" stroke="#ffffff" stroke-width="1.2"/>
+      <polygon points="28,28 52,12 52,42 28,58" fill="#8c5820" fill-opacity="0.5" stroke="#ffffff" stroke-width="1.2"/>
+    </g>
+    <g transform="translate(225, 240) rotate(-14)">
+      <polygon points="0,14 24,0 48,11 25,26" fill="url(#ca-ice-facet)" stroke="#ffffff" stroke-width="1.5"/>
+      <polygon points="0,14 25,26 25,52 0,39" fill="#deb887" fill-opacity="0.4" stroke="#ffffff" stroke-width="1.2"/>
+      <polygon points="25,26 48,11 48,38 25,52" fill="#8c5820" fill-opacity="0.5" stroke="#ffffff" stroke-width="1.2"/>
+    </g>
+    <g transform="translate(170, 305) rotate(8)" opacity="0.75">
+      <polygon points="0,12 20,0 42,10 22,23" fill="url(#ca-ice-facet)" stroke="#ffffff" stroke-width="1.2"/>
+      <polygon points="0,12 22,23 22,46 0,34" fill="#deb887" fill-opacity="0.4"/>
+      <polygon points="22,23 42,10 42,34 22,46" fill="#754512" fill-opacity="0.5"/>
+    </g>
+  </g>
+
+  <!-- Cup Specular Glare -->
+  <path d="M106 180 L135 480 Q138 494 156 494 L264 494 Q282 494 285 480 L314 180 Z" fill="url(#ca-cup-glare)"/>
+  <path d="M122 186 L144 476 Q146 484 152 484 L158 484 L138 186 Z" fill="#ffffff" opacity="0.42"/>
+  <path d="M136 190 L152 470 L155 470 L142 190 Z" fill="#ffffff" opacity="0.75"/>
+
+  <!-- Condensation Droplets -->
+  <g fill="#ffffff" opacity="0.7">
+    <ellipse cx="140" cy="270" rx="2.5" ry="3.5"/>
+    <ellipse cx="143" cy="295" rx="3.5" ry="5.5"/>
+    <ellipse cx="280" cy="285" rx="3" ry="4"/>
+    <ellipse cx="282" cy="330" rx="2.5" ry="3.5"/>
+    <ellipse cx="165" cy="420" rx="3.5" ry="5"/>
+    <ellipse cx="255" cy="430" rx="3" ry="4.5"/>
+  </g>
+
+  <!-- Volumetric Whipped Cream -->
+  <path d="M112 180 Q118 120 162 105 Q178 58 218 52 Q252 58 270 102 Q306 120 308 180 Q255 198 210 186 Q162 198 112 180 Z" fill="url(#ca-cream-volume)"/>
+  <path d="M145 168 Q170 115 210 110 Q185 145 162 178" fill="none" stroke="#b08b52" stroke-width="5" stroke-linecap="round" opacity="0.5"/>
+  <path d="M272 172 Q254 112 215 106 Q228 142 248 180" fill="none" stroke="#b08b52" stroke-width="5.5" stroke-linecap="round" opacity="0.5"/>
+  <path d="M200 95 Q212 56 226 53 Q220 86 210 114" fill="none" stroke="#946f34" stroke-width="3.5" stroke-linecap="round" opacity="0.55"/>
+
+  <!-- Thick Glossy Salted Caramel Drizzle Ribbons -->
+  <path d="M152 142 Q185 112 220 146 T274 134" fill="none" stroke="url(#ca-syrup)" stroke-width="6" stroke-linecap="round"/>
+  <path d="M152 142 Q185 112 220 146 T274 134" fill="none" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" opacity="0.45"/>
+
+  <path d="M168 108 Q202 82 242 114" fill="none" stroke="url(#ca-syrup)" stroke-width="4.5" stroke-linecap="round"/>
+  <path d="M168 108 Q202 82 242 114" fill="none" stroke="#ffffff" stroke-width="1.2" stroke-linecap="round" opacity="0.5"/>
+
+  <path d="M190 78 Q216 56 234 72" fill="none" stroke="url(#ca-syrup)" stroke-width="3.5" stroke-linecap="round"/>
+
+  <!-- 3D Cup Rim -->
+  <ellipse cx="210" cy="180" rx="108" ry="16" fill="url(#ca-rim-metal)"/>
+  <ellipse cx="210" cy="180" rx="102" ry="12" fill="#ffffff" opacity="0.4"/>
+  <ellipse cx="210" cy="178" rx="96" ry="8" fill="none" stroke="#ffffff" stroke-width="3" stroke-opacity="0.9"/>
+  <ellipse cx="210" cy="181" rx="96" ry="8" fill="none" stroke="#523214" stroke-width="1.5" stroke-opacity="0.6"/>
+</svg>

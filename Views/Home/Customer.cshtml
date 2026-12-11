@@ -1,0 +1,27 @@
+@model CustomerLandingViewModel
+@{ ViewData["Title"] = "Dành cho khách hàng"; }
+<section class="customer-portal">
+    <span class="eyebrow">MỘC MARKET · DÀNH CHO KHÁCH HÀNG</span>
+    <h1>Xin chào, bạn cần gì?</h1>
+    <p>Chọn một mục bên dưới để tiếp tục. Bạn không cần đăng nhập.@(Model.TableNumber.HasValue ? $" Bạn đang gọi món tại bàn {Model.TableNumber.Value}." : "")</p>
+    <div class="customer-portal-grid">
+        <a class="panel customer-portal-card" asp-controller="Home" asp-action="Menu" asp-route-tableNumber="@Model.TableNumber"><span class="customer-portal-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 9h12v7a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4z" /><path d="M17 11h1a2 2 0 0 1 0 4h-2M8 5c0-1 1-1 1-2M12 5c0-1 1-1 1-2" /></svg></span><strong>Thực đơn</strong><small>Xem món và chọn món yêu thích</small><b>Chọn món →</b></a>
+        <a class="panel customer-portal-card" asp-controller="Cart" asp-action="Index"><span class="customer-portal-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 8h16l-1 12H5zM9 8a3 3 0 0 1 6 0" /></svg></span><strong>Giỏ hàng</strong><small>Kiểm tra món và gửi đơn hàng</small><b>Mở giỏ hàng →</b></a>
+        <a class="panel customer-portal-card" asp-controller="Home" asp-action="TrackOrder"><span class="customer-portal-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5" /><path d="m15.5 15.5 5 5" /></svg></span><strong>Tra cứu đơn</strong><small>Xem trạng thái bằng mã đơn và số điện thoại</small><b>Tra cứu →</b></a>
+    </div>
+</section>
+<dialog class="payment-policy-dialog" id="payment-policy-dialog" aria-labelledby="payment-policy-title">
+    <div class="payment-policy-content">
+        <span class="eyebrow">MỘC MARKET · LƯU Ý THANH TOÁN</span>
+        <h2 id="payment-policy-title">Chọn một hình thức thanh toán</h2>
+        <p>Mộc Market chỉ nhận <strong>tiền mặt</strong> hoặc <strong>chuyển khoản</strong>. Không nhận thanh toán chia đôi.</p>
+        <p class="payment-policy-reason">Để cửa hàng đối soát đơn hàng chính xác và phục vụ nhanh hơn.</p>
+        <form method="dialog"><button class="button button-primary" type="submit">Đã hiểu</button></form>
+    </div>
+</dialog>
+@section Scripts {
+    <script>
+        const paymentPolicyDialog = document.getElementById('payment-policy-dialog');
+        if (paymentPolicyDialog instanceof HTMLDialogElement) paymentPolicyDialog.showModal();
+    </script>
+}

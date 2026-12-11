@@ -1,0 +1,137 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 540" width="100%" height="100%">
+  <defs>
+    <!-- Soft Ambient Ground Shadow -->
+    <radialGradient id="c-ground-shadow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#000000" stop-opacity="0.8"/>
+      <stop offset="50%" stop-color="#000000" stop-opacity="0.4"/>
+      <stop offset="100%" stop-color="#000000" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- Studio Softbox Rim Highlight -->
+    <linearGradient id="c-rim-metal" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.9"/>
+      <stop offset="15%" stop-color="#e2cfbe" stop-opacity="0.6"/>
+      <stop offset="50%" stop-color="#ffffff" stop-opacity="1"/>
+      <stop offset="85%" stop-color="#a07c62" stop-opacity="0.6"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0.95"/>
+    </linearGradient>
+
+    <!-- Deep 3D Dark Cocoa Liquid Gradient -->
+    <linearGradient id="c-liquid-body" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#2a150c"/>
+      <stop offset="25%" stop-color="#190b05"/>
+      <stop offset="55%" stop-color="#462214"/>
+      <stop offset="80%" stop-color="#9a6242"/>
+      <stop offset="100%" stop-color="#f5e4d5"/>
+    </linearGradient>
+
+    <!-- 3D Whipped Cream Volumetric Gradient -->
+    <radialGradient id="c-cream-volume" cx="42%" cy="38%" r="62%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="45%" stop-color="#fcf9f2"/>
+      <stop offset="75%" stop-color="#ebd8c5"/>
+      <stop offset="92%" stop-color="#c5a990"/>
+      <stop offset="100%" stop-color="#917258"/>
+    </radialGradient>
+
+    <!-- Cylindrical 3D Plastic Cup Specular Glare -->
+    <linearGradient id="c-cup-glare" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.65"/>
+      <stop offset="12%" stop-color="#ffffff" stop-opacity="0.15"/>
+      <stop offset="30%" stop-color="#ffffff" stop-opacity="0"/>
+      <stop offset="70%" stop-color="#ffffff" stop-opacity="0.05"/>
+      <stop offset="88%" stop-color="#ffffff" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0.8"/>
+    </linearGradient>
+
+    <!-- 3D Crystalline Ice Refraction -->
+    <linearGradient id="c-ice-facet" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.9"/>
+      <stop offset="60%" stop-color="#dec2ae" stop-opacity="0.5"/>
+      <stop offset="100%" stop-color="#7a4b32" stop-opacity="0.2"/>
+    </linearGradient>
+
+    <filter id="c-depth-glow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="6" result="blur"/>
+      <feComposite in="SourceGraphic" in2="blur" operator="over"/>
+    </filter>
+  </defs>
+
+  <ellipse cx="210" cy="510" rx="145" ry="22" fill="url(#c-ground-shadow)"/>
+  <ellipse cx="210" cy="510" rx="95" ry="12" fill="#000000" opacity="0.65"/>
+  <ellipse cx="210" cy="180" rx="108" ry="16" fill="#140904" opacity="0.8"/>
+
+  <!-- Liquid Body -->
+  <path d="M106 180 L135 480 Q138 494 156 494 L264 494 Q282 494 285 480 L314 180 Z" fill="url(#c-liquid-body)"/>
+
+  <!-- Swirls of Cocoa and Milk Foam -->
+  <path d="M112 250 Q165 215 215 260 T308 230 L310 275 Q255 315 195 280 T116 305 Z" fill="#693b21" opacity="0.6"/>
+  <path d="M120 330 Q175 290 230 345 T300 320 L296 365 Q235 405 185 360 T124 385 Z" fill="#edd0b7" opacity="0.65"/>
+  <path d="M128 410 Q180 385 225 420 T288 400 L282 450 Q225 472 178 440 T131 452 Z" fill="#ffffff" opacity="0.8"/>
+
+  <!-- 3D Crystalline Ice Layer -->
+  <g id="c-ice-layer" opacity="0.92">
+    <g transform="translate(145, 215) rotate(14)">
+      <polygon points="0,15 25,0 52,12 28,28" fill="url(#c-ice-facet)" stroke="#ffffff" stroke-width="1.5"/>
+      <polygon points="0,15 28,28 28,58 0,44" fill="#cca68c" fill-opacity="0.4" stroke="#ffffff" stroke-width="1.2"/>
+      <polygon points="28,28 52,12 52,42 28,58" fill="#582a15" fill-opacity="0.5" stroke="#ffffff" stroke-width="1.2"/>
+    </g>
+    <g transform="translate(225, 240) rotate(-16)">
+      <polygon points="0,14 24,0 48,11 25,26" fill="url(#c-ice-facet)" stroke="#ffffff" stroke-width="1.5"/>
+      <polygon points="0,14 25,26 25,52 0,39" fill="#cca68c" fill-opacity="0.4" stroke="#ffffff" stroke-width="1.2"/>
+      <polygon points="25,26 48,11 48,38 25,52" fill="#582a15" fill-opacity="0.5" stroke="#ffffff" stroke-width="1.2"/>
+    </g>
+    <g transform="translate(170, 305) rotate(6)" opacity="0.75">
+      <polygon points="0,12 20,0 42,10 22,23" fill="url(#c-ice-facet)" stroke="#ffffff" stroke-width="1.2"/>
+      <polygon points="0,12 22,23 22,46 0,34" fill="#cca68c" fill-opacity="0.4"/>
+      <polygon points="22,23 42,10 42,34 22,46" fill="#4d2210" fill-opacity="0.5"/>
+    </g>
+  </g>
+
+  <!-- Cup Specular Glare -->
+  <path d="M106 180 L135 480 Q138 494 156 494 L264 494 Q282 494 285 480 L314 180 Z" fill="url(#c-cup-glare)"/>
+  <path d="M122 186 L144 476 Q146 484 152 484 L158 484 L138 186 Z" fill="#ffffff" opacity="0.42"/>
+  <path d="M136 190 L152 470 L155 470 L142 190 Z" fill="#ffffff" opacity="0.75"/>
+
+  <!-- Condensation Droplets -->
+  <g fill="#ffffff" opacity="0.7">
+    <ellipse cx="140" cy="270" rx="2.5" ry="3.5"/>
+    <ellipse cx="143" cy="295" rx="3.5" ry="5.5"/>
+    <ellipse cx="280" cy="285" rx="3" ry="4"/>
+    <ellipse cx="282" cy="330" rx="2.5" ry="3.5"/>
+    <ellipse cx="165" cy="420" rx="3.5" ry="5"/>
+    <ellipse cx="255" cy="430" rx="3" ry="4.5"/>
+  </g>
+
+  <!-- Volumetric Whipped Cream -->
+  <path d="M112 180 Q118 120 162 105 Q178 58 218 52 Q252 58 270 102 Q306 120 308 180 Q255 198 210 186 Q162 198 112 180 Z" fill="url(#c-cream-volume)"/>
+  <path d="M145 168 Q170 115 210 110 Q185 145 162 178" fill="none" stroke="#947458" stroke-width="5" stroke-linecap="round" opacity="0.55"/>
+  <path d="M272 172 Q254 112 215 106 Q228 142 248 180" fill="none" stroke="#947458" stroke-width="5.5" stroke-linecap="round" opacity="0.55"/>
+  <path d="M200 95 Q212 56 226 53 Q220 86 210 114" fill="none" stroke="#75563c" stroke-width="3.5" stroke-linecap="round" opacity="0.6"/>
+
+  <!-- Rich Dark Cocoa Dusting -->
+  <g opacity="0.88">
+    <circle cx="178" cy="116" r="3.5" fill="#2c1409"/>
+    <circle cx="190" cy="104" r="2.8" fill="#442111"/>
+    <circle cx="204" cy="122" r="3.2" fill="#220e06"/>
+    <circle cx="224" cy="110" r="3.8" fill="#2c1409"/>
+    <circle cx="236" cy="126" r="2.5" fill="#442111"/>
+    <circle cx="216" cy="82" r="2.8" fill="#220e06"/>
+    <circle cx="166" cy="144" r="3.2" fill="#442111"/>
+    <circle cx="250" cy="140" r="2.6" fill="#2c1409"/>
+  </g>
+
+  <!-- 3D Whole Roasted Coffee Bean on Top -->
+  <g transform="translate(208, 44) rotate(-14) scale(0.48)" filter="url(#c-depth-glow)">
+    <path d="M20 40 C15 15, 85 12, 82 40 C80 68, 25 65, 20 40 Z" fill="#241209"/>
+    <path d="M24 38 Q50 24 78 39 Q52 46 24 38" fill="#0d0502" opacity="0.95"/>
+    <path d="M26 38 Q50 27 76 39" fill="none" stroke="#8e5d3c" stroke-width="2.5" stroke-linecap="round" opacity="0.8"/>
+    <ellipse cx="40" cy="24" rx="14" ry="6" transform="rotate(-15 40 24)" fill="#ffffff" opacity="0.3"/>
+  </g>
+
+  <!-- 3D Cup Rim -->
+  <ellipse cx="210" cy="180" rx="108" ry="16" fill="url(#c-rim-metal)"/>
+  <ellipse cx="210" cy="180" rx="102" ry="12" fill="#ffffff" opacity="0.4"/>
+  <ellipse cx="210" cy="178" rx="96" ry="8" fill="none" stroke="#ffffff" stroke-width="3" stroke-opacity="0.9"/>
+  <ellipse cx="210" cy="181" rx="96" ry="8" fill="none" stroke="#361a0e" stroke-width="1.5" stroke-opacity="0.6"/>
+</svg>
