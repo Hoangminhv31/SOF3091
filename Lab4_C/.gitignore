@@ -1,0 +1,8 @@
+bin/
+obj/
+TestResults/
+*.trx
+.vs/
+.DS_Store
+**/screenshots/*.png
+!/screenshots/*.png

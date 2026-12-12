@@ -1,0 +1,74 @@
+[
+  {
+    "TenCa": "Thuong_HopLe",
+    "Ten": "John",
+    "Ho": "Doe",
+    "MaBuuChinh": "10000",
+    "MongDoiThanhCong": true,
+    "ThongBaoLoi": ""
+  },
+  {
+    "TenCa": "Loi_TrongTatCa",
+    "Ten": "",
+    "Ho": "",
+    "MaBuuChinh": "",
+    "MongDoiThanhCong": false,
+    "ThongBaoLoi": "Error: First Name is required"
+  },
+  {
+    "TenCa": "Loi_TrongTen",
+    "Ten": "",
+    "Ho": "Doe",
+    "MaBuuChinh": "10000",
+    "MongDoiThanhCong": false,
+    "ThongBaoLoi": "Error: First Name is required"
+  },
+  {
+    "TenCa": "Loi_TrongHo",
+    "Ten": "John",
+    "Ho": "",
+    "MaBuuChinh": "10000",
+    "MongDoiThanhCong": false,
+    "ThongBaoLoi": "Error: Last Name is required"
+  },
+  {
+    "TenCa": "Loi_TrongMaBuuChinh",
+    "Ten": "John",
+    "Ho": "Doe",
+    "MaBuuChinh": "",
+    "MongDoiThanhCong": false,
+    "ThongBaoLoi": "Error: Postal Code is required"
+  },
+  {
+    "TenCa": "Bien_1KyTu",
+    "Ten": "A",
+    "Ho": "B",
+    "MaBuuChinh": "1",
+    "MongDoiThanhCong": true,
+    "ThongBaoLoi": ""
+  },
+  {
+    "TenCa": "Bien_KyTuDacBietVaTiengViet",
+    "Ten": "Nguyễn @#$",
+    "Ho": "Văn A %^&",
+    "MaBuuChinh": "70000!",
+    "MongDoiThanhCong": true,
+    "ThongBaoLoi": ""
+  },
+  {
+    "TenCa": "Bien_MaBuuChinhChuaChu",
+    "Ten": "John",
+    "Ho": "Doe",
+    "MaBuuChinh": "ABC-xyz",
+    "MongDoiThanhCong": true,
+    "ThongBaoLoi": ""
+  },
+  {
+    "TenCa": "Bien_ChuoiRatDai",
+    "Ten": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+    "Ho": "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+    "MaBuuChinh": "99999999999999999999999999999999999999999999999999",
+    "MongDoiThanhCong": true,
+    "ThongBaoLoi": ""
+  }
+]
